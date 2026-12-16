@@ -1,0 +1,1637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Mini-Game Hub — Pong, Chess & Ludo</title>
+  <style>
+    :root {
+      --bg: #1e1e24;
+      --surface: #2a2a32;
+      --border: #484a56;
+      --p1: #3584e4;
+      --p2: #ff7800;
+      --ball: #f6f5f4;
+      --text: #f6f5f4;
+      --muted: #9a9996;
+      --accent: #62a0ea;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #121216;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px;
+      gap: 10px;
+    }
+
+    .topbar {
+      width: 100%;
+      max-width: 1020px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+    }
+
+    .brand {
+      font-weight: 800;
+      font-size: 1.02rem;
+      color: var(--accent);
+      letter-spacing: 0.5px;
+      cursor: pointer;
+    }
+
+    .points-bar {
+      width: 100%;
+      max-width: 1020px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 14px;
+    }
+
+    .points-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .pt-chip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 0.8rem;
+    }
+
+    .pt-chip input {
+      width: 58px;
+      background: #141419;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 2px 5px;
+      font-size: 0.8rem;
+      text-align: center;
+    }
+
+    .pt-chip input:disabled {
+      opacity: 0.8;
+      border-color: transparent;
+      background: transparent;
+    }
+
+    .status-pill {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+    }
+
+    button, select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.08s;
+    }
+
+    button:hover:not(:disabled), select:hover:not(:disabled) {
+      border-color: var(--accent);
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #101216;
+      border-color: var(--accent);
+    }
+
+    button.danger {
+      border-color: #e05a47;
+      color: #ff9486;
+    }
+
+    .screen {
+      display: none;
+      width: 100%;
+      max-width: 1020px;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    .hub-hero {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .hub-hero h1 { font-size: 1.4rem; margin-bottom: 4px; }
+    .hub-hero p { color: var(--muted); font-size: 0.86rem; }
+
+    .game-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
+      gap: 14px;
+    }
+
+    .game-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .game-card.playable:hover { border-color: var(--accent); }
+    .game-card.coming-soon { opacity: 0.7; border-style: dashed; }
+
+    .card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--bg);
+      color: var(--accent);
+      border: 1px solid var(--border);
+    }
+    .tag.soon { color: #facc15; }
+    .game-card h2 { font-size: 1.15rem; }
+    .game-card p { color: var(--muted); font-size: 0.84rem; line-height: 1.42; }
+
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 920px;
+      aspect-ratio: 920 / 620;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid var(--border);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .stage-wrap canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    .touch-deck {
+      width: 100%;
+      max-width: 920px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .touch-deck.hidden { display: none; }
+
+    .pad-cluster {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px 10px;
+    }
+
+    .touch-btn {
+      width: 44px;
+      height: 40px;
+      font-size: 1rem;
+      border-radius: 8px;
+      touch-action: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .touch-btn.active {
+      background: var(--accent);
+      color: #101216;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(10, 12, 18, 0.82);
+      backdrop-filter: blur(4px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      text-align: center;
+      padding: 20px;
+      z-index: 10;
+    }
+
+    .overlay.active { display: flex; }
+    .overlay h2 { font-size: clamp(1.4rem, 3.8vw, 2.2rem); color: var(--ball); }
+    .overlay p { color: var(--muted); font-size: 0.9rem; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 10, 14, 0.78);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .settings-modal {
+      width: min(540px, 100%);
+      max-height: 88vh;
+      background: #181a22;
+      border: 1px solid var(--accent);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75);
+    }
+
+    .settings-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #101216;
+      border-color: var(--accent);
+    }
+
+    .tab-pane { display: none; flex-direction: column; gap: 8px; }
+    .tab-pane.active { display: flex; }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.83rem;
+    }
+
+    .setting-row input[type="range"] { accent-color: var(--accent); }
+    .setting-row input[type="password"] {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 0.82rem;
+      width: 150px;
+    }
+
+    .range-wrap { display: flex; align-items: center; gap: 8px; }
+    .val-badge { min-width: 48px; text-align: right; color: var(--accent); font-weight: 700; font-size: 0.78rem; }
+
+    .chess-arena {
+      width: 100%;
+      max-width: 840px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    .chess-board {
+      width: min(460px, 92vw);
+      aspect-ratio: 1 / 1;
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      grid-template-rows: repeat(8, 1fr);
+      border: 3px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .sq {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(1.5rem, 5vw, 2.5rem);
+      cursor: pointer;
+      position: relative;
+    }
+
+    .sq.light { background: #d8dee9; color: #181a20; }
+    .sq.dark { background: #4c566a; color: #101216; }
+    .sq.selected { background: #88c0d0 !important; outline: 3px solid var(--accent); outline-offset: -3px; }
+    .sq.legal::after {
+      content: "";
+      width: 30%;
+      height: 30%;
+      border-radius: 50%;
+      background: rgba(53, 132, 228, 0.7);
+    }
+    .sq.legal.capture::after {
+      width: 78%;
+      height: 78%;
+      background: transparent;
+      border: 4px solid rgba(224, 90, 71, 0.88);
+    }
+    .sq.in-check { background: #e05a47 !important; }
+
+    .chess-sidebar {
+      flex: 1;
+      min-width: 240px;
+      max-width: 320px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .info-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 0.82rem;
+      line-height: 1.45;
+    }
+
+    .move-log { max-height: 170px; overflow-y: auto; color: var(--muted); font-size: 0.78rem; }
+
+    .ludo-layout {
+      width: 100%;
+      max-width: 880px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    .ludo-board {
+      width: min(480px, 92vw);
+      aspect-ratio: 1 / 1;
+      display: grid;
+      grid-template-columns: repeat(15, 1fr);
+      grid-template-rows: repeat(15, 1fr);
+      border: 3px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #23252e;
+    }
+
+    .lcell {
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      font-size: 0.65rem;
+      cursor: pointer;
+    }
+
+    .lcell.red { background: #c93b4b; }
+    .lcell.green { background: #2c9b5a; }
+    .lcell.yellow { background: #d4a11e; }
+    .lcell.blue { background: #2b6fd6; }
+    .lcell.home-yard { background: #181a20; }
+
+    .token-dot {
+      width: 72%;
+      height: 72%;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.62rem;
+      font-weight: 800;
+      color: #fff;
+      z-index: 2;
+    }
+
+    .token-dot.movable {
+      outline: 2px solid #fff;
+      box-shadow: 0 0 10px #fff;
+      transform: scale(1.1);
+    }
+
+    .ludo-panel {
+      flex: 1;
+      min-width: 240px;
+      max-width: 320px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .dice-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .dice-face {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div id="brandHome" class="brand">MINI-GAME HUB</div>
+    <div id="globalStatus" class="status-pill">Ready</div>
+    <div class="btn-group">
+      <button id="btnNavHub">Hub</button>
+      <button id="btnNavPong">Pong</button>
+      <button id="btnNavChess">Chess</button>
+      <button id="btnNavLudo">Ludo</button>
+      <button id="btnOpenSettings" class="primary">Settings</button>
+    </div>
+  </header>
+
+  <section class="points-bar" aria-label="Points Counter">
+    <div class="points-list" id="pointsChips"></div>
+    <div class="btn-group">
+      <button id="btnTogglePointEdit">Unlock Points</button>
+      <button id="btnExportJson">Export JSON</button>
+      <button id="btnExportCsv">Export CSV</button>
+    </div>
+  </section>
+
+  <section id="screenHub" class="screen active">
+    <div class="hub-hero">
+      <div>
+        <h1>All-in-One Arcade &amp; Board Hub</h1>
+        <p>Every screen has Settings, per-mode options save automatically, and points can be locked by password or exported.</p>
+      </div>
+      <div class="tag">3 PLAYABLE GAMES</div>
+    </div>
+
+    <div class="game-grid">
+      <div class="game-card playable">
+        <div>
+          <div class="card-top"><h2>Pong Studio</h2><span class="tag">PLAYABLE</span></div>
+          <p style="margin-top:8px;">GNOME Adwaita + 5 styles, power-ups, trails, spin curve, chaos, and 2P or AI.</p>
+        </div>
+        <button class="primary" onclick="showScreen('pong')">Play Pong</button>
+      </div>
+
+      <div class="game-card playable">
+        <div>
+          <div class="card-top"><h2>Chess</h2><span class="tag">VS BOT / 2P</span></div>
+          <p style="margin-top:8px;">Play vs Casual/Tactical Bot or vs Human with checkmate detection and Undo.</p>
+        </div>
+        <button class="primary" onclick="showScreen('chess')">Play Chess</button>
+      </div>
+
+      <div class="game-card playable">
+        <div>
+          <div class="card-top"><h2>Ludo</h2><span class="tag">2P–4P / BOT</span></div>
+          <p style="margin-top:8px;">Roll 6 to deploy tokens, race around the track, capture rivals, and reach home first.</p>
+        </div>
+        <button class="primary" onclick="showScreen('ludo')">Play Ludo</button>
+      </div>
+
+      <div class="game-card coming-soon">
+        <div>
+          <div class="card-top"><h2>Brick Breaker</h2><span class="tag soon">COMING SOON</span></div>
+          <p style="margin-top:8px;">Bounce, break blocks, and collect multi-hit modifiers in a future update.</p>
+        </div>
+        <button disabled>Coming Soon</button>
+      </div>
+
+      <div class="game-card coming-soon">
+        <div>
+          <div class="card-top"><h2>Grid Snake</h2><span class="tag soon">COMING SOON</span></div>
+          <p style="margin-top:8px;">Classic grid snake with speed settings and custom themes coming soon.</p>
+        </div>
+        <button disabled>Coming Soon</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="screenPong" class="screen">
+    <div class="topbar">
+      <div class="brand">PONG STUDIO</div>
+      <div class="status-pill">P1: W/S &nbsp;|&nbsp; P2: ↑/↓ &nbsp;|&nbsp; Space: Pause</div>
+      <div class="btn-group">
+        <button id="btnPongPause">Pause</button>
+        <button id="btnPongReset">Reset</button>
+        <button class="primary" onclick="openSettingsTab('pong')">Pong Settings</button>
+      </div>
+    </div>
+
+    <div class="stage-wrap">
+      <canvas id="pongCanvas" width="920" height="620"></canvas>
+      <div id="pongOverlay" class="overlay">
+        <h2 id="pongOverlayTitle">PAUSED</h2>
+        <p id="pongOverlaySub">Press Space or click Resume</p>
+        <div class="btn-group">
+          <button id="btnPongResume" class="primary">Resume / Play Again</button>
+          <button onclick="openSettingsTab('pong')">Settings</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="touchDeck" class="touch-deck">
+      <div class="pad-cluster">
+        <span class="pad-label p1">P1</span>
+        <button id="p1UpBtn" class="touch-btn">▲</button>
+        <button id="p1DownBtn" class="touch-btn">▼</button>
+      </div>
+      <div class="pad-cluster">
+        <button id="p2UpBtn" class="touch-btn">▲</button>
+        <button id="p2DownBtn" class="touch-btn">▼</button>
+        <span class="pad-label p2">P2</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="screenChess" class="screen">
+    <div class="topbar">
+      <div class="brand">CHESS</div>
+      <div class="btn-group">
+        <button id="btnChessUndo">Undo</button>
+        <button id="btnChessNew" class="primary">New Game</button>
+        <button onclick="openSettingsTab('chess')">Chess Settings</button>
+      </div>
+    </div>
+
+    <div class="chess-arena">
+      <div id="chessBoard" class="chess-board"></div>
+      <aside class="chess-sidebar">
+        <div id="chessStatus" class="info-box" style="font-weight:700; color:var(--accent);">White to move</div>
+        <div class="info-box">
+          <div><strong>Captured by White:</strong> <span id="capByWhite">None</span></div>
+          <div style="margin-top:4px;"><strong>Captured by Black:</strong> <span id="capByBlack">None</span></div>
+        </div>
+        <div class="info-box">
+          <div style="font-weight:700; margin-bottom:4px;">Moves</div>
+          <div id="chessLog" class="move-log">No moves yet.</div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section id="screenLudo" class="screen">
+    <div class="topbar">
+      <div class="brand">LUDO</div>
+      <div class="btn-group">
+        <button id="btnLudoNew" class="primary">New Ludo Game</button>
+        <button onclick="openSettingsTab('ludo')">Ludo Settings</button>
+      </div>
+    </div>
+
+    <div class="ludo-layout">
+      <div id="ludoBoard" class="ludo-board"></div>
+      <aside class="ludo-panel">
+        <div id="ludoTurnInfo" class="info-box" style="font-weight:700; color:var(--accent);">Red's turn</div>
+        <div class="dice-box">
+          <div>
+            <div style="font-size:0.75rem; color:var(--muted);">DICE</div>
+            <div id="ludoDiceFace" class="dice-face">-</div>
+          </div>
+          <button id="btnRollDice" class="primary">Roll Dice</button>
+        </div>
+        <div id="ludoMsg" class="info-box">Roll a 6 to move a token out of base. Click a highlighted token to move.</div>
+      </aside>
+    </div>
+  </section>
+
+  <div id="settingsModal" class="modal-backdrop">
+    <div class="settings-modal">
+      <div class="settings-header">
+        <h3>SETTINGS</h3>
+        <button id="btnCloseSettings">Close</button>
+      </div>
+
+      <div class="settings-tabs">
+        <button class="tab-btn active" data-tab="general">General &amp; Security</button>
+        <button class="tab-btn" data-tab="pong">Pong</button>
+        <button class="tab-btn" data-tab="chess">Chess</button>
+        <button class="tab-btn" data-tab="ludo">Ludo</button>
+      </div>
+
+      <div id="tab-general" class="tab-pane active">
+        <div class="setting-row">
+          <label for="cfgStyle">Visual Style</label>
+          <select id="cfgStyle">
+            <option value="GNOME">GNOME (Adwaita)</option>
+            <option value="NEON">NEON</option>
+            <option value="CLASSIC">CLASSIC</option>
+            <option value="ARCADE">ARCADE</option>
+            <option value="SUNSET">SUNSET</option>
+            <option value="MATRIX">MATRIX</option>
+          </select>
+        </div>
+
+        <div class="setting-row">
+          <label for="cfgSound">Sound Effects</label>
+          <select id="cfgSound">
+            <option value="true">ON</option>
+            <option value="false">OFF</option>
+          </select>
+        </div>
+
+        <div class="setting-row">
+          <label for="cfgTouch">On-Screen Touch Pads</label>
+          <select id="cfgTouch">
+            <option value="true">ON</option>
+            <option value="false">OFF</option>
+          </select>
+        </div>
+
+        <div class="setting-row">
+          <label>Points Lock Status</label>
+          <span id="pointsLockStatus" class="val-badge">LOCKED</span>
+        </div>
+
+        <div class="setting-row">
+          <label for="pwdOld">Current Password</label>
+          <input id="pwdOld" type="password" placeholder="Default: 0312" />
+        </div>
+
+        <div class="setting-row">
+          <label for="pwdNew">New Password</label>
+          <input id="pwdNew" type="password" placeholder="Enter new password" />
+        </div>
+
+        <div class="setting-row">
+          <label>Change Points Password</label>
+          <button id="btnChangePassword" class="primary">Update Password</button>
+        </div>
+
+        <div class="setting-row">
+          <label>Reset Saved Data</label>
+          <button id="btnFactoryReset" class="danger">Reset Settings &amp; Points</button>
+        </div>
+      </div>
+
+      <div id="tab-pong" class="tab-pane">
+        <div class="setting-row">
+          <label for="cfgPongPowerups">Power-Ups</label>
+          <select id="cfgPongPowerups">
+            <option value="true">ON</option>
+            <option value="false">OFF</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <label for="cfgPongTrail">Trail Effect</label>
+          <select id="cfgPongTrail">
+            <option value="OFF">OFF</option>
+            <option value="SHORT">SHORT</option>
+            <option value="LONG">LONG</option>
+            <option value="RAINBOW">RAINBOW</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <label for="cfgPongPulse">Ball Pulse</label>
+          <select id="cfgPongPulse">
+            <option value="true">ON</option>
+            <option value="false">OFF</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <label for="cfgPongSparks">Spark Burst</label>
+          <select id="cfgPongSparks">
+            <option value="true">ON</option>
+            <option value="false">OFF</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <label for="cfgPongCurve">Spin Curve</label>
+          <div class="range-wrap">
+            <input id="cfgPongCurve" type="range" min="0" max="1" step="0.1" />
+            <span id="badgePongCurve" class="val-badge"></span>
+          </div>
+        </div>
+        <div class="setting-row">
+          <label for="cfgPongChaos">Chaos &amp; Spin</label>
+          <div class="range-wrap">
+            <input id="cfgPongChaos" type="range" min="0" max="1" step="0.1" />
+            <span id="badgePongChaos" class="val-badge"></span>
+          </div>
+        </div>
+        <div class="setting-row">
+          <label for="cfgPongSpeed">Base Speed</label>
+          <div class="range-wrap">
+            <input id="cfgPongSpeed" type="range" min="4" max="13" step="0.5" />
+            <span id="badgePongSpeed" class="val-badge"></span>
+          </div>
+        </div>
+        <div class="setting-row">
+          <label for="cfgPongPaddleH">Paddle Height</label>
+          <div class="range-wrap">
+            <input id="cfgPongPaddleH" type="range" min="70" max="160" step="10" />
+            <span id="badgePongPaddleH" class="val-badge"></span>
+          </div>
+        </div>
+        <div class="setting-row">
+          <label for="cfgPongP1">Left Player</label>
+          <select id="cfgPongP1"><option value="HUMAN">HUMAN</option><option value="AI">AI BOT</option></select>
+        </div>
+        <div class="setting-row">
+          <label for="cfgPongP2">Right Player</label>
+          <select id="cfgPongP2"><option value="HUMAN">HUMAN</option><option value="AI">AI BOT</option></select>
+        </div>
+      </div>
+
+      <div id="tab-chess" class="tab-pane">
+        <div class="setting-row">
+          <label for="cfgChessMode">Opponent Mode</label>
+          <select id="cfgChessMode">
+            <option value="BOT">VS Bot (You = White)</option>
+            <option value="HUMAN">VS Human (2 Players)</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <label for="cfgChessLevel">Bot Strength</label>
+          <select id="cfgChessLevel">
+            <option value="1">Casual Bot</option>
+            <option value="2">Tactical Bot</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="tab-ludo" class="tab-pane">
+        <div class="setting-row">
+          <label for="cfgLudoPlayers">Players in Match</label>
+          <select id="cfgLudoPlayers">
+            <option value="2">2 Players (Red vs Yellow)</option>
+            <option value="4">4 Players (Red, Green, Yellow, Blue)</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <label for="cfgLudoBots">Bot Players</label>
+          <select id="cfgLudoBots">
+            <option value="0">0 Bots (All Human)</option>
+            <option value="1">1 Bot</option>
+            <option value="2">2 Bots</option>
+            <option value="3">3 Bots</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <label for="cfgLudoSixExtra">Extra Roll on 6</label>
+          <select id="cfgLudoSixExtra">
+            <option value="true">ON</option>
+            <option value="false">OFF</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "minigame_hub_state_v2";
+
+    const defaultState = {
+      password: "0312",
+      points: { P1: 0, P2: 0, P3: 0, P4: 0 },
+      general: { style: "GNOME", sound: true, touchControls: true },
+      pong: {
+        powerups: true, trail: "SHORT", pulse: true, sparks: true,
+        spinCurve: 0.25, chaosSpin: 0.35, baseSpeed: 7.0, maxSpeed: 18.0,
+        speedRamp: 0.06, paddleHeight: 110, paddleSpeed: 8.5, winScore: 7,
+        p1Mode: "HUMAN", p2Mode: "HUMAN",
+      },
+      chess: { mode: "BOT", botLevel: 2 },
+      ludo: { playerCount: 4, botCount: 2, sixExtra: true },
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        return {
+          password: parsed.password || "0312",
+          points: { ...defaultState.points, ...(parsed.points || {}) },
+          general: { ...defaultState.general, ...(parsed.general || {}) },
+          pong: { ...defaultState.pong, ...(parsed.pong || {}) },
+          chess: { ...defaultState.chess, ...(parsed.chess || {}) },
+          ludo: { ...defaultState.ludo, ...(parsed.ludo || {}) },
+        };
+      } catch (_) {
+        return structuredClone(defaultState);
+      }
+    }
+
+    const appState = loadState();
+    let pointsUnlocked = false;
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (_) {}
+    }
+
+    const THEMES = {
+      GNOME: { bg: "#1e1e24", grid: "#2a2a32", line: "#484a56", p1: "#3584e4", p2: "#ff7800", ball: "#f6f5f4", text: "#f6f5f4", muted: "#9a9996", accent: "#62a0ea" },
+      NEON: { bg: "#0a0e1a", grid: "#161f38", line: "#2d3a5c", p1: "#00f3ff", p2: "#ff007f", ball: "#facc15", text: "#ebf0fa", muted: "#8291af", accent: "#22c55e" },
+      CLASSIC: { bg: "#000000", grid: "#000000", line: "#dcdcdc", p1: "#ffffff", p2: "#ffffff", ball: "#ffffff", text: "#ffffff", muted: "#a0a0a0", accent: "#ffffff" },
+      ARCADE: { bg: "#160a2a", grid: "#2c124e", line: "#6e2aa8", p1: "#38bdf8", p2: "#f43f5e", ball: "#fbbf24", text: "#faf5ff", muted: "#af91d7", accent: "#4ade80" },
+      SUNSET: { bg: "#1c0f26", grid: "#381a3e", line: "#944060", p1: "#fb923c", p2: "#c084fc", ball: "#fde047", text: "#fff1eb", muted: "#c69cac", accent: "#f472b6" },
+      MATRIX: { bg: "#040c06", grid: "#0a200e", line: "#145222", p1: "#4ade80", p2: "#22c55e", ball: "#bbf7d0", text: "#bbf7d0", muted: "#529662", accent: "#86efac" },
+    };
+
+    function applyThemeAndTouch() {
+      const t = THEMES[appState.general.style] || THEMES.GNOME;
+      const r = document.documentElement;
+      r.style.setProperty("--bg", t.bg);
+      r.style.setProperty("--surface", t.grid);
+      r.style.setProperty("--border", t.line);
+      r.style.setProperty("--p1", t.p1);
+      r.style.setProperty("--p2", t.p2);
+      r.style.setProperty("--ball", t.ball);
+      r.style.setProperty("--text", t.text);
+      r.style.setProperty("--muted", t.muted);
+      r.style.setProperty("--accent", t.accent);
+      document.getElementById("touchDeck").classList.toggle("hidden", !appState.general.touchControls);
+    }
+
+    function renderPointsBar() {
+      const wrap = document.getElementById("pointsChips");
+      wrap.innerHTML = "";
+      for (const key of ["P1", "P2", "P3", "P4"]) {
+        const chip = document.createElement("div");
+        chip.className = "pt-chip";
+        const lbl = document.createElement("span");
+        lbl.textContent = `${key}:`;
+        lbl.style.fontWeight = "700";
+
+        const inp = document.createElement("input");
+        inp.type = "number";
+        inp.value = appState.points[key] ?? 0;
+        inp.disabled = !pointsUnlocked;
+        inp.addEventListener("change", () => {
+          if (!pointsUnlocked) return;
+          appState.points[key] = parseInt(inp.value, 10) || 0;
+          inp.value = appState.points[key];
+          saveState();
+        });
+
+        chip.appendChild(lbl);
+        chip.appendChild(inp);
+        wrap.appendChild(chip);
+      }
+      document.getElementById("btnTogglePointEdit").textContent = pointsUnlocked ? "Lock Points" : "Unlock Points";
+      document.getElementById("pointsLockStatus").textContent = pointsUnlocked ? "UNLOCKED" : "LOCKED";
+    }
+
+    function addPlayerPoints(playerNum, delta = 1) {
+      const k = `P${playerNum}`;
+      appState.points[k] = (appState.points[k] || 0) + delta;
+      saveState();
+      renderPointsBar();
+    }
+
+    document.getElementById("btnTogglePointEdit").addEventListener("click", () => {
+      if (pointsUnlocked) { pointsUnlocked = false; renderPointsBar(); return; }
+      const entered = prompt("Enter points password:");
+      if (entered === null) return;
+      if (entered === appState.password) { pointsUnlocked = true; renderPointsBar(); }
+      else alert("Incorrect password.");
+    });
+
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = filename; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById("btnExportJson").addEventListener("click", () => {
+      downloadFile("points-export.json", JSON.stringify({ exportedAt: new Date().toISOString(), points: appState.points }, null, 2), "application/json");
+    });
+    document.getElementById("btnExportCsv").addEventListener("click", () => {
+      const rows = ["Player,Points", ...Object.entries(appState.points).map(([k, v]) => `${k},${v}`)];
+      downloadFile("points-export.csv", rows.join("\n"), "text/csv");
+    });
+
+    let audioCtx = null;
+    function playTone(freq = 440, dur = 0.065, vol = 0.08) {
+      if (!appState.general.sound) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+        osc.type = "triangle"; osc.frequency.value = freq;
+        g.gain.setValueAtTime(vol, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.currentTime + dur);
+      } catch (_) {}
+    }
+
+    let activeScreen = "hub";
+    function showScreen(name) {
+      activeScreen = name;
+      document.getElementById("screenHub").classList.toggle("active", name === "hub");
+      document.getElementById("screenPong").classList.toggle("active", name === "pong");
+      document.getElementById("screenChess").classList.toggle("active", name === "chess");
+      document.getElementById("screenLudo").classList.toggle("active", name === "ludo");
+      const labels = {
+        hub: "Hub — Choose a Game",
+        pong: `Pong (${appState.general.style})`,
+        chess: `Chess (${appState.chess.mode === "BOT" ? "VS Bot" : "VS Human"})`,
+        ludo: `Ludo (${appState.ludo.playerCount}P)`,
+      };
+      document.getElementById("globalStatus").textContent = labels[name] || "Hub";
+      if (name === "chess") renderChess();
+      if (name === "ludo") renderLudo();
+    }
+
+    document.getElementById("btnNavHub").addEventListener("click", () => showScreen("hub"));
+    document.getElementById("brandHome").addEventListener("click", () => showScreen("hub"));
+    document.getElementById("btnNavPong").addEventListener("click", () => showScreen("pong"));
+    document.getElementById("btnNavChess").addEventListener("click", () => showScreen("chess"));
+    document.getElementById("btnNavLudo").addEventListener("click", () => showScreen("ludo"));
+
+    const settingsModal = document.getElementById("settingsModal");
+
+    function syncSettingsControls() {
+      document.getElementById("cfgStyle").value = appState.general.style;
+      document.getElementById("cfgSound").value = String(appState.general.sound);
+      document.getElementById("cfgTouch").value = String(appState.general.touchControls);
+
+      document.getElementById("cfgPongPowerups").value = String(appState.pong.powerups);
+      document.getElementById("cfgPongTrail").value = appState.pong.trail;
+      document.getElementById("cfgPongPulse").value = String(appState.pong.pulse);
+      document.getElementById("cfgPongSparks").value = String(appState.pong.sparks);
+      document.getElementById("cfgPongCurve").value = appState.pong.spinCurve;
+      document.getElementById("badgePongCurve").textContent = `${Math.round(appState.pong.spinCurve * 100)}%`;
+      document.getElementById("cfgPongChaos").value = appState.pong.chaosSpin;
+      document.getElementById("badgePongChaos").textContent = `${Math.round(appState.pong.chaosSpin * 100)}%`;
+      document.getElementById("cfgPongSpeed").value = appState.pong.baseSpeed;
+      document.getElementById("badgePongSpeed").textContent = appState.pong.baseSpeed.toFixed(1);
+      document.getElementById("cfgPongPaddleH").value = appState.pong.paddleHeight;
+      document.getElementById("badgePongPaddleH").textContent = `${appState.pong.paddleHeight}px`;
+      document.getElementById("cfgPongP1").value = appState.pong.p1Mode;
+      document.getElementById("cfgPongP2").value = appState.pong.p2Mode;
+
+      document.getElementById("cfgChessMode").value = appState.chess.mode;
+      document.getElementById("cfgChessLevel").value = String(appState.chess.botLevel);
+
+      document.getElementById("cfgLudoPlayers").value = String(appState.ludo.playerCount);
+      document.getElementById("cfgLudoBots").value = String(appState.ludo.botCount);
+      document.getElementById("cfgLudoSixExtra").value = String(appState.ludo.sixExtra);
+    }
+
+    function openSettingsTab(tabName) {
+      syncSettingsControls();
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabName));
+      document.querySelectorAll(".tab-pane").forEach((p) => p.classList.toggle("active", p.id === `tab-${tabName}`));
+      settingsModal.classList.add("open");
+    }
+
+    document.getElementById("btnOpenSettings").addEventListener("click", () => {
+      const map = { hub: "general", pong: "pong", chess: "chess", ludo: "ludo" };
+      openSettingsTab(map[activeScreen] || "general");
+    });
+    document.getElementById("btnCloseSettings").addEventListener("click", () => settingsModal.classList.remove("open"));
+    settingsModal.addEventListener("click", (e) => { if (e.target === settingsModal) settingsModal.classList.remove("open"); });
+    document.querySelectorAll(".tab-btn").forEach((btn) => btn.addEventListener("click", () => openSettingsTab(btn.dataset.tab)));
+
+    document.getElementById("btnChangePassword").addEventListener("click", () => {
+      const oldP = document.getElementById("pwdOld").value;
+      const newP = document.getElementById("pwdNew").value.trim();
+      if (oldP !== appState.password) { alert("Current password is wrong."); return; }
+      if (newP.length < 2) { alert("New password must be at least 2 characters."); return; }
+      appState.password = newP; saveState();
+      document.getElementById("pwdOld").value = ""; document.getElementById("pwdNew").value = "";
+      alert("Password updated!");
+    });
+
+    document.getElementById("btnFactoryReset").addEventListener("click", () => {
+      if (!confirm("Reset saved settings, password (back to 0312), and points?")) return;
+      localStorage.removeItem(STORAGE_KEY); location.reload();
+    });
+
+    document.getElementById("cfgStyle").addEventListener("change", (e) => { appState.general.style = e.target.value; applyThemeAndTouch(); saveState(); });
+    document.getElementById("cfgSound").addEventListener("change", (e) => { appState.general.sound = e.target.value === "true"; saveState(); });
+    document.getElementById("cfgTouch").addEventListener("change", (e) => { appState.general.touchControls = e.target.value === "true"; applyThemeAndTouch(); saveState(); });
+
+    document.getElementById("cfgPongPowerups").addEventListener("change", (e) => { appState.pong.powerups = e.target.value === "true"; saveState(); });
+    document.getElementById("cfgPongTrail").addEventListener("change", (e) => { appState.pong.trail = e.target.value; saveState(); });
+    document.getElementById("cfgPongPulse").addEventListener("change", (e) => { appState.pong.pulse = e.target.value === "true"; saveState(); });
+    document.getElementById("cfgPongSparks").addEventListener("change", (e) => { appState.pong.sparks = e.target.value === "true"; saveState(); });
+    document.getElementById("cfgPongP1").addEventListener("change", (e) => { appState.pong.p1Mode = e.target.value; saveState(); });
+    document.getElementById("cfgPongP2").addEventListener("change", (e) => { appState.pong.p2Mode = e.target.value; saveState(); });
+
+    function bindRangeCfg(id, badgeId, fmt, setter) {
+      const el = document.getElementById(id);
+      el.addEventListener("input", () => {
+        const val = parseFloat(el.value);
+        document.getElementById(badgeId).textContent = fmt(val);
+        setter(val); saveState();
+      });
+    }
+    bindRangeCfg("cfgPongCurve", "badgePongCurve", (v) => `${Math.round(v * 100)}%`, (v) => { appState.pong.spinCurve = v; });
+    bindRangeCfg("cfgPongChaos", "badgePongChaos", (v) => `${Math.round(v * 100)}%`, (v) => { appState.pong.chaosSpin = v; });
+    bindRangeCfg("cfgPongSpeed", "badgePongSpeed", (v) => v.toFixed(1), (v) => { appState.pong.baseSpeed = v; });
+    bindRangeCfg("cfgPongPaddleH", "badgePongPaddleH", (v) => `${v}px`, (v) => { appState.pong.paddleHeight = v; });
+
+    document.getElementById("cfgChessMode").addEventListener("change", (e) => { appState.chess.mode = e.target.value; saveState(); newChessGame(); });
+    document.getElementById("cfgChessLevel").addEventListener("change", (e) => { appState.chess.botLevel = parseInt(e.target.value, 10); saveState(); });
+
+    document.getElementById("cfgLudoPlayers").addEventListener("change", (e) => { appState.ludo.playerCount = parseInt(e.target.value, 10); saveState(); newLudoGame(); });
+    document.getElementById("cfgLudoBots").addEventListener("change", (e) => { appState.ludo.botCount = parseInt(e.target.value, 10); saveState(); newLudoGame(); });
+    document.getElementById("cfgLudoSixExtra").addEventListener("change", (e) => { appState.ludo.sixExtra = e.target.value === "true"; saveState(); });
+
+    // PONG ENGINE
+    const pongCanvas = document.getElementById("pongCanvas"), pctx = pongCanvas.getContext("2d");
+    const PW = pongCanvas.width, PH = pongCanvas.height;
+    const POWERUPS = [
+      { id: "BIG", label: "BIG", color: "#22c55e" },
+      { id: "SHRINK", label: "TINY", color: "#f43f5e" },
+      { id: "MULTI", label: "x2", color: "#38bdf8" },
+      { id: "FAST", label: "FAST", color: "#facc15" },
+    ];
+    const leftPaddle = { x: 36, y: PH / 2 - 55, w: 14, h: 110, scaleMult: 1, effectTimer: 0 };
+    const rightPaddle = { x: PW - 50, y: PH / 2 - 55, w: 14, h: 110, scaleMult: 1, effectTimer: 0 };
+
+    function makePongBall(dir = Math.random() < 0.5 ? -1 : 1, x = PW / 2, y = PH / 2) {
+      let deg = Math.random() * 70 - 35;
+      if (Math.abs(deg) < 7) deg = deg >= 0 ? 12 : -12;
+      const rad = (deg * Math.PI) / 180, spd = appState.pong.baseSpeed;
+      return { x, y, baseR: 10, r: 10, speed: spd, vx: dir * spd * Math.cos(rad), vy: spd * Math.sin(rad), curveRate: 0, phase: Math.random() * 6, trail: [], lastHitter: dir > 0 ? 1 : 2 };
+    }
+    function normPongBall(b) { const m = Math.hypot(b.vx, b.vy) || 1; b.vx = (b.vx / m) * b.speed; b.vy = (b.vy / m) * b.speed; }
+
+    let pongBalls = [makePongBall()], pongPowerups = [], pongSpawnT = 260, pongBanner = "", pongBannerT = 0;
+    let pongScores = [0, 0], pongSparks = [], pongPaused = false, pongWinner = null, pongTick = 0;
+    const heldKeys = {}, touchPads = { p1Up: false, p1Down: false, p2Up: false, p2Down: false };
+
+    window.addEventListener("keydown", (e) => {
+      heldKeys[e.key.toLowerCase()] = true;
+      if (activeScreen === "pong" && !settingsModal.classList.contains("open") && e.key === " ") {
+        e.preventDefault(); if (pongWinner) resetPong(); else togglePongPause();
+      }
+    });
+    window.addEventListener("keyup", (e) => { heldKeys[e.key.toLowerCase()] = false; });
+
+    function bindPad(id, prop) {
+      const el = document.getElementById(id);
+      const on = (e) => { e.preventDefault(); touchPads[prop] = true; el.classList.add("active"); };
+      const off = (e) => { e.preventDefault(); touchPads[prop] = false; el.classList.remove("active"); };
+      el.addEventListener("pointerdown", on); el.addEventListener("pointerup", off); el.addEventListener("pointerleave", off); el.addEventListener("pointercancel", off);
+    }
+    bindPad("p1UpBtn", "p1Up"); bindPad("p1DownBtn", "p1Down"); bindPad("p2UpBtn", "p2Up"); bindPad("p2DownBtn", "p2Down");
+
+    function addPongSparks(x, y, col, n = 12) {
+      if (!appState.pong.sparks) return;
+      for (let i = 0; i < n; i++) {
+        const a = Math.random() * Math.PI * 2, s = 1.5 + Math.random() * 4.5;
+        pongSparks.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 14 + ((Math.random() * 12) | 0), maxLife: 26, color: col, size: 2 + Math.random() * 2.5 });
+      }
+    }
+    function movePongPad(p, dy) { p.y = Math.max(18, Math.min(PH - 18 - p.h, p.y + dy)); }
+
+    function runPongBot(p, isLeft) {
+      let target = pongBalls[0], best = Infinity;
+      for (const b of pongBalls) {
+        const inc = (isLeft && b.vx < 0) || (!isLeft && b.vx > 0);
+        const d = inc ? Math.abs(b.x - p.x) : Math.abs(b.x - p.x) + PW;
+        if (d < best) { best = d; target = b; }
+      }
+      const inc = target && ((isLeft && target.vx < 0) || (!isLeft && target.vx > 0));
+      const dest = inc ? target.y - p.h / 2 : PH / 2 - p.h / 2;
+      const step = appState.pong.paddleSpeed * 0.88;
+      movePongPad(p, Math.max(-step, Math.min(step, dest - p.y)));
+    }
+
+    function hitPongPowerup(pt, b) {
+      const owner = b.lastHitter === 2 ? 2 : 1;
+      const own = owner === 1 ? leftPaddle : rightPaddle, foe = owner === 1 ? rightPaddle : leftPaddle;
+      const tag = owner === 1 ? "P1" : "P2";
+      if (pt.id === "BIG") { own.scaleMult = 1.55; own.effectTimer = 480; pongBanner = `${tag}: EXPAND!`; }
+      else if (pt.id === "SHRINK") { foe.scaleMult = 0.6; foe.effectTimer = 480; pongBanner = `${tag}: SHRINK FOE!`; }
+      else if (pt.id === "MULTI" && pongBalls.length < 4) {
+        const c = makePongBall(b.vx >= 0 ? 1 : -1, b.x, b.y);
+        c.speed = b.speed; c.vx = b.vx; c.vy = -b.vy || 3; c.lastHitter = b.lastHitter; normPongBall(c);
+        pongBalls.push(c); pongBanner = `${tag}: MULTI-BALL!`;
+      } else if (pt.id === "FAST") { b.speed = Math.min(appState.pong.maxSpeed, b.speed * 1.35); normPongBall(b); pongBanner = `${tag}: TURBO!`; }
+      pongBannerT = 110; addPongSparks(b.x, b.y, pt.color, 18); playTone(760, 0.12, 0.1);
+    }
+
+    function checkPongWin() {
+      if (pongScores[0] >= appState.pong.winScore || pongScores[1] >= appState.pong.winScore) {
+        pongWinner = pongScores[0] >= appState.pong.winScore ? "PLAYER 1 WINS!" : "PLAYER 2 WINS!";
+        document.getElementById("pongOverlayTitle").textContent = pongWinner;
+        document.getElementById("pongOverlaySub").textContent = "Click Play Again or press Space";
+        document.getElementById("pongOverlay").classList.add("active");
+        return true;
+      }
+      return false;
+    }
+
+    function updatePong() {
+      pongTick++;
+      for (const p of [leftPaddle, rightPaddle]) {
+        if (p.effectTimer > 0 && --p.effectTimer === 0) p.scaleMult = 1;
+        p.h = Math.round(appState.pong.paddleHeight * p.scaleMult); movePongPad(p, 0);
+      }
+      for (let i = pongSparks.length - 1; i >= 0; i--) {
+        const sp = pongSparks[i]; sp.x += sp.vx; sp.y += sp.vy; sp.vx *= 0.94; sp.vy *= 0.94;
+        if (--sp.life <= 0) pongSparks.splice(i, 1);
+      }
+      if (pongBannerT > 0) pongBannerT--;
+      if (activeScreen !== "pong" || pongPaused || pongWinner || settingsModal.classList.contains("open")) return;
+
+      if (appState.pong.powerups && --pongSpawnT <= 0 && pongPowerups.length < 2) {
+        const pt = POWERUPS[(Math.random() * POWERUPS.length) | 0];
+        pongPowerups.push({ x: PW / 2 + (Math.random() * 240 - 120), y: 75 + Math.random() * (PH - 150), r: 18, type: pt, pulse: 0 });
+        pongSpawnT = 340 + ((Math.random() * 140) | 0);
+      } else if (!appState.pong.powerups) pongPowerups = [];
+      for (const it of pongPowerups) it.pulse += 0.1;
+
+      if (appState.pong.p1Mode === "HUMAN") {
+        if (heldKeys["w"] || touchPads.p1Up) movePongPad(leftPaddle, -appState.pong.paddleSpeed);
+        if (heldKeys["s"] || touchPads.p1Down) movePongPad(leftPaddle, appState.pong.paddleSpeed);
+      } else runPongBot(leftPaddle, true);
+
+      if (appState.pong.p2Mode === "HUMAN") {
+        if (heldKeys["arrowup"] || touchPads.p2Up) movePongPad(rightPaddle, -appState.pong.paddleSpeed);
+        if (heldKeys["arrowdown"] || touchPads.p2Down) movePongPad(rightPaddle, appState.pong.paddleSpeed);
+      } else runPongBot(rightPaddle, false);
+
+      const th = THEMES[appState.general.style] || THEMES.GNOME;
+      for (let i = pongBalls.length - 1; i >= 0; i--) {
+        const b = pongBalls[i];
+        b.phase += 0.18; b.r = appState.pong.pulse ? Math.max(6, b.baseR + 2.2 * Math.sin(b.phase)) : b.baseR;
+        const maxT = { OFF: 0, SHORT: 10, LONG: 22, RAINBOW: 18 }[appState.pong.trail];
+        if (maxT > 0) { b.trail.push({ x: b.x, y: b.y, t: pongTick }); while (b.trail.length > maxT) b.trail.shift(); } else b.trail = [];
+        if (appState.pong.spinCurve > 0 && Math.abs(b.curveRate) > 0.001) { b.vy += b.curveRate * appState.pong.spinCurve; normPongBall(b); }
+        b.x += b.vx; b.y += b.vy;
+        if (appState.pong.chaosSpin > 0 && Math.random() < 0.04 * appState.pong.chaosSpin) { b.vy += (Math.random() * 2 - 1) * 0.45 * appState.pong.chaosSpin; normPongBall(b); }
+
+        if (b.y - b.r <= 16) { b.y = 16 + b.r; b.vy = Math.abs(b.vy) + (Math.random() * 2 - 1) * 0.25 * appState.pong.chaosSpin; normPongBall(b); addPongSparks(b.x, b.y, th.ball, 8); playTone(340, 0.05, 0.06); }
+        else if (b.y + b.r >= PH - 16) { b.y = PH - 16 - b.r; b.vy = -Math.abs(b.vy) + (Math.random() * 2 - 1) * 0.25 * appState.pong.chaosSpin; normPongBall(b); addPongSparks(b.x, b.y, th.ball, 8); playTone(340, 0.05, 0.06); }
+
+        const hitL = b.vx < 0 && b.x - b.r <= leftPaddle.x + leftPaddle.w && b.x + b.r >= leftPaddle.x && b.y + b.r >= leftPaddle.y && b.y - b.r <= leftPaddle.y + leftPaddle.h;
+        const hitR = b.vx > 0 && b.x + b.r >= rightPaddle.x && b.x - b.r <= rightPaddle.x + rightPaddle.w && b.y + b.r >= rightPaddle.y && b.y - b.r <= rightPaddle.y + rightPaddle.h;
+
+        if (hitL || hitR) {
+          const pad = hitL ? leftPaddle : rightPaddle;
+          const relY = Math.max(-1, Math.min(1, (b.y - (pad.y + pad.h / 2)) / (pad.h / 2)));
+          const ch = (Math.random() * 2 - 1) * 0.22 * appState.pong.chaosSpin;
+          const ang = Math.max(-1.13, Math.min(1.13, ((relY + ch) * 58 * Math.PI) / 180));
+          b.speed = Math.min(appState.pong.maxSpeed, b.speed * (1 + appState.pong.speedRamp));
+          b.vx = (hitL ? 1 : -1) * b.speed * Math.cos(ang); b.vy = b.speed * Math.sin(ang);
+          b.curveRate = relY * 0.14; b.lastHitter = hitL ? 1 : 2;
+          b.x = hitL ? pad.x + pad.w + b.r + 1 : pad.x - b.r - 1;
+          addPongSparks(b.x, b.y, hitL ? th.p1 : th.p2, 14); playTone(580, 0.065, 0.08);
+        }
+
+        for (let idx = pongPowerups.length - 1; idx >= 0; idx--) {
+          const it = pongPowerups[idx];
+          if (Math.hypot(b.x - it.x, b.y - it.y) <= b.r + it.r) { pongPowerups.splice(idx, 1); hitPongPowerup(it.type, b); }
+        }
+
+        if (b.x + b.r < 0) {
+          pongScores[1]++; addPlayerPoints(2, 1); playTone(210, 0.18, 0.09);
+          if (checkPongWin()) return;
+          if (pongBalls.length > 1) pongBalls.splice(i, 1); else pongBalls[0] = makePongBall(1);
+        } else if (b.x - b.r > PW) {
+          pongScores[0]++; addPlayerPoints(1, 1); playTone(210, 0.18, 0.09);
+          if (checkPongWin()) return;
+          if (pongBalls.length > 1) pongBalls.splice(i, 1); else pongBalls[0] = makePongBall(-1);
+        }
+      }
+    }
+
+    function drawPong() {
+      const t = THEMES[appState.general.style] || THEMES.GNOME;
+      pctx.fillStyle = t.bg; pctx.fillRect(0, 0, PW, PH);
+      if (appState.general.style === "GNOME") { pctx.strokeStyle = t.grid; pctx.lineWidth = 1.5; pctx.beginPath(); pctx.roundRect(24, 24, PW - 48, PH - 48, 14); pctx.stroke(); }
+      else if (appState.general.style !== "CLASSIC") {
+        pctx.strokeStyle = t.grid; pctx.lineWidth = 1;
+        for (let x = 0; x <= PW; x += 46) { pctx.beginPath(); pctx.moveTo(x, 0); pctx.lineTo(x, PH); pctx.stroke(); }
+        for (let y = 0; y <= PH; y += 46) { pctx.beginPath(); pctx.moveTo(0, y); pctx.lineTo(PW, y); pctx.stroke(); }
+      }
+      pctx.strokeStyle = t.line; pctx.lineWidth = 3; pctx.beginPath(); pctx.roundRect(12, 12, PW - 24, PH - 24, 10); pctx.stroke();
+      pctx.fillStyle = t.line;
+      for (let y = 28; y < PH - 28; y += 34) { pctx.beginPath(); pctx.roundRect(PW / 2 - 3, y, 6, 18, 3); pctx.fill(); }
+
+      pctx.font = "bold 44px Consolas, monospace"; pctx.textAlign = "center";
+      pctx.fillStyle = t.p1; pctx.fillText(String(pongScores[0]), PW / 2 - 95, 68);
+      pctx.fillStyle = t.p2; pctx.fillText(String(pongScores[1]), PW / 2 + 95, 68);
+
+      for (const it of pongPowerups) {
+        const rad = it.r + Math.sin(it.pulse) * 2.5;
+        pctx.save(); pctx.strokeStyle = it.type.color; pctx.fillStyle = t.bg; pctx.lineWidth = 2.5;
+        pctx.beginPath(); pctx.arc(it.x, it.y, rad, 0, Math.PI * 2); pctx.fill(); pctx.stroke();
+        pctx.fillStyle = it.type.color; pctx.font = "bold 11px Consolas, monospace"; pctx.textAlign = "center"; pctx.textBaseline = "middle";
+        pctx.fillText(it.type.label, it.x, it.y); pctx.restore();
+      }
+      if (pongBannerT > 0 && pongBanner) {
+        pctx.save(); pctx.globalAlpha = Math.min(1, pongBannerT / 25); pctx.font = "bold 18px Consolas, monospace";
+        pctx.fillStyle = t.accent; pctx.textAlign = "center"; pctx.fillText(pongBanner, PW / 2, 102); pctx.restore();
+      }
+      for (const b of pongBalls) {
+        const n = b.trail.length;
+        for (let i = 0; i < n; i++) {
+          const pt = b.trail[i], frac = (i + 1) / (n + 1), tr = Math.max(2, b.r * frac * 0.8);
+          if (appState.pong.trail === "RAINBOW") pctx.fillStyle = `hsl(${(pt.t * 6 + i * 25) % 360},90%,60%)`;
+          else { pctx.fillStyle = t.ball; pctx.globalAlpha = frac * 0.45; }
+          pctx.beginPath(); pctx.arc(pt.x, pt.y, tr, 0, Math.PI * 2); pctx.fill(); pctx.globalAlpha = 1;
+        }
+        pctx.fillStyle = t.ball; pctx.beginPath(); pctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); pctx.fill();
+      }
+      for (const sp of pongSparks) {
+        pctx.fillStyle = sp.color; pctx.globalAlpha = Math.max(0, sp.life / sp.maxLife);
+        pctx.beginPath(); pctx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2); pctx.fill(); pctx.globalAlpha = 1;
+      }
+      pctx.fillStyle = t.p1; pctx.beginPath(); pctx.roundRect(leftPaddle.x, leftPaddle.y, leftPaddle.w, leftPaddle.h, 6); pctx.fill();
+      pctx.fillStyle = t.p2; pctx.beginPath(); pctx.roundRect(rightPaddle.x, rightPaddle.y, rightPaddle.w, rightPaddle.h, 6); pctx.fill();
+    }
+
+    function togglePongPause() {
+      if (pongWinner) return; pongPaused = !pongPaused;
+      if (pongPaused) { document.getElementById("pongOverlayTitle").textContent = "PAUSED"; document.getElementById("pongOverlaySub").textContent = "Press Space or click Resume"; document.getElementById("pongOverlay").classList.add("active"); }
+      else document.getElementById("pongOverlay").classList.remove("active");
+    }
+    function resetPong() {
+      pongScores = [0, 0]; pongWinner = null; pongPaused = false; pongSparks = []; pongPowerups = []; pongSpawnT = 260; pongBanner = ""; pongBannerT = 0;
+      leftPaddle.scaleMult = 1; leftPaddle.effectTimer = 0; rightPaddle.scaleMult = 1; rightPaddle.effectTimer = 0;
+      document.getElementById("pongOverlay").classList.remove("active"); pongBalls = [makePongBall()];
+    }
+    document.getElementById("btnPongPause").addEventListener("click", togglePongPause);
+    document.getElementById("btnPongReset").addEventListener("click", resetPong);
+    document.getElementById("btnPongResume").addEventListener("click", () => { if (pongWinner) resetPong(); else { pongPaused = false; document.getElementById("pongOverlay").classList.remove("active"); } });
+
+    // LUDO ENGINE
+    const LUDO_TRACK = [
+      [6,1],[6,2],[6,3],[6,4],[6,5],[5,6],[4,6],[3,6],[2,6],[1,6],[0,6],[0,7],[0,8],
+      [1,8],[2,8],[3,8],[4,8],[5,8],[6,9],[6,10],[6,11],[6,12],[6,13],[6,14],[7,14],[8,14],
+      [8,13],[8,12],[8,11],[8,10],[8,9],[9,8],[10,8],[11,8],[12,8],[13,8],[14,8],[14,7],[14,6],
+      [13,6],[12,6],[11,6],[10,6],[9,6],[8,5],[8,4],[8,3],[8,2],[8,1],[8,0],[7,0],[6,0],
+    ];
+    const LUDO_PLAYERS = [
+      { id: 0, name: "Red", color: "#c93b4b", startIdx: 0, homeCells: [[1,1],[1,4],[4,1],[4,4]], stretch: [[7,1],[7,2],[7,3],[7,4],[7,5],[7,6]] },
+      { id: 1, name: "Green", color: "#2c9b5a", startIdx: 13, homeCells: [[1,10],[1,13],[4,10],[4,13]], stretch: [[1,7],[2,7],[3,7],[4,7],[5,7],[6,7]] },
+      { id: 2, name: "Yellow", color: "#d4a11e", startIdx: 26, homeCells: [[10,10],[10,13],[13,10],[13,13]], stretch: [[7,13],[7,12],[7,11],[7,10],[7,9],[7,8]] },
+      { id: 3, name: "Blue", color: "#2b6fd6", startIdx: 39, homeCells: [[10,1],[10,4],[13,1],[13,4]], stretch: [[13,7],[12,7],[11,7],[10,7],[9,7],[8,7]] },
+    ];
+    const SAFE_TRACK = new Set([0, 8, 13, 21, 26, 34, 39, 47]);
+    let ludoState = null;
+
+    function newLudoGame() {
+      const cnt = appState.ludo.playerCount, bots = Math.min(cnt, appState.ludo.botCount);
+      const ids = cnt === 2 ? [0, 2] : [0, 1, 2, 3];
+      const players = ids.map((id, i) => ({ ...LUDO_PLAYERS[id], isBot: i >= ids.length - bots }));
+      const tokens = {};
+      for (const pl of players) tokens[pl.id] = [-1, -1, -1, -1];
+      ludoState = { players, turnIdx: 0, dice: null, rolled: false, tokens, winner: null, msg: "Roll the dice to begin." };
+      renderLudo(); maybeTriggerLudoBot();
+    }
+
+    function ludoCoord(pl, step, tIdx) {
+      if (step === -1) return pl.homeCells[tIdx];
+      if (step >= 0 && step <= 50) return LUDO_TRACK[(pl.startIdx + step) % 52];
+      if (step >= 51 && step <= 56) return pl.stretch[step - 51];
+      return [7, 7];
+    }
+
+    function movableLudo(plId, d) {
+      if (!d) return [];
+      return (ludoState.tokens[plId] || []).map((s, i) => ((s === -1 && d === 6) || (s >= 0 && s + d <= 57) ? i : -1)).filter((i) => i >= 0);
+    }
+
+    function rollLudoDice() {
+      if (!ludoState || ludoState.winner || ludoState.rolled) return;
+      const d = 1 + ((Math.random() * 6) | 0);
+      ludoState.dice = d; ludoState.rolled = true;
+      document.getElementById("ludoDiceFace").textContent = String(d);
+      playTone(460 + d * 45, 0.08, 0.08);
+      const cur = ludoState.players[ludoState.turnIdx], mov = movableLudo(cur.id, d);
+      if (!mov.length) {
+        ludoState.msg = `${cur.name} rolled ${d} — no legal moves.`;
+        renderLudo(); setTimeout(() => advanceLudo(false), 600);
+      } else {
+        ludoState.msg = `${cur.name} rolled ${d} — pick a highlighted token.`;
+        renderLudo(); if (cur.isBot) setTimeout(() => moveLudo(mov[0]), 420);
+      }
+    }
+
+    function moveLudo(tIdx) {
+      if (!ludoState || ludoState.winner || !ludoState.rolled) return;
+      const cur = ludoState.players[ludoState.turnIdx], mov = movableLudo(cur.id, ludoState.dice);
+      if (!mov.includes(tIdx)) return;
+      const prev = ludoState.tokens[cur.id][tIdx], next = prev === -1 ? 0 : prev + ludoState.dice;
+      ludoState.tokens[cur.id][tIdx] = next;
+      if (next >= 0 && next <= 50) {
+        const abs = (cur.startIdx + next) % 52;
+        if (!SAFE_TRACK.has(abs)) {
+          for (const other of ludoState.players) {
+            if (other.id === cur.id) continue;
+            ludoState.tokens[other.id].forEach((oS, oI) => {
+              if (oS >= 0 && oS <= 50 && (other.startIdx + oS) % 52 === abs) ludoState.tokens[other.id][oI] = -1;
+            });
+          }
+        }
+      }
+      if (ludoState.tokens[cur.id].every((s) => s === 57)) {
+        ludoState.winner = cur.name; ludoState.msg = `${cur.name} wins Ludo! (+2 pts)`;
+        addPlayerPoints((cur.id % 4) + 1, 2); renderLudo(); return;
+      }
+      advanceLudo(appState.ludo.sixExtra && ludoState.dice === 6);
+    }
+
+    function advanceLudo(keep) {
+      if (!ludoState || ludoState.winner) return;
+      if (!keep) ludoState.turnIdx = (ludoState.turnIdx + 1) % ludoState.players.length;
+      ludoState.dice = null; ludoState.rolled = false;
+      document.getElementById("ludoDiceFace").textContent = "-";
+      const cur = ludoState.players[ludoState.turnIdx];
+      ludoState.msg = `${cur.name}'s turn to roll.`;
+      renderLudo(); maybeTriggerLudoBot();
+    }
+
+    function maybeTriggerLudoBot() {
+      if (activeScreen !== "ludo" || !ludoState || ludoState.winner || settingsModal.classList.contains("open")) return;
+      const cur = ludoState.players[ludoState.turnIdx];
+      if (cur && cur.isBot && !ludoState.rolled) setTimeout(rollLudoDice, 480);
+    }
+
+    function renderLudo() {
+      if (!ludoState) newLudoGame();
+      const boardEl = document.getElementById("ludoBoard"); boardEl.innerHTML = "";
+      const cmap = Array.from({ length: 15 }, () => Array(15).fill(""));
+      for (let r = 0; r < 6; r++) for (let c = 0; c < 6; c++) cmap[r][c] = "home-yard";
+      for (let r = 0; r < 6; r++) for (let c = 9; c < 15; c++) cmap[r][c] = "home-yard";
+      for (let r = 9; c < 15 && r < 15; r++) for (let c = 0; c < 6; c++) cmap[r][c] = "home-yard";
+      for (let r = 9; r < 15; r++) for (let c = 9; c < 15; c++) cmap[r][c] = "home-yard";
+      for (const pl of LUDO_PLAYERS) for (const [sr, sc] of pl.stretch) cmap[sr][sc] = pl.name.toLowerCase();
+      cmap[6][1] = "red"; cmap[1][8] = "green"; cmap[8][13] = "yellow"; cmap[13][6] = "blue";
+
+      const cur = ludoState.players[ludoState.turnIdx];
+      const movSet = new Set(cur && !cur.isBot && ludoState.rolled ? movableLudo(cur.id, ludoState.dice) : []);
+      const cellTok = {};
+      for (const pl of ludoState.players) {
+        (ludoState.tokens[pl.id] || []).forEach((st, idx) => {
+          const [tr, tc] = ludoCoord(pl, st, idx), k = `${tr},${tc}`;
+          if (!cellTok[k]) cellTok[k] = [];
+          cellTok[k].push({ pl, idx, canMove: pl.id === cur.id && movSet.has(idx) });
+        });
+      }
+      for (let r = 0; r < 15; r++) for (let c = 0; c < 15; c++) {
+        const div = document.createElement("div"); div.className = `lcell ${cmap[r][c]}`;
+        const list = cellTok[`${r},${c}`];
+        if (list && list.length) {
+          const top = list[list.length - 1], dot = document.createElement("div");
+          dot.className = `token-dot ${top.canMove ? "movable" : ""}`;
+          dot.style.background = top.pl.color;
+          dot.textContent = list.length > 1 ? String(list.length) : String(top.idx + 1);
+          if (top.canMove) dot.addEventListener("click", (e) => { e.stopPropagation(); moveLudo(top.idx); });
+          div.appendChild(dot);
+        }
+        boardEl.appendChild(div);
+      }
+      document.getElementById("ludoTurnInfo").textContent = ludoState.winner ? `Winner: ${ludoState.winner}` : `${cur.name}'s Turn ${cur.isBot ? "(Bot)" : "(Human)"}`;
+      document.getElementById("ludoMsg").textContent = ludoState.msg;
+      document.getElementById("btnRollDice").disabled = Boolean(ludoState.winner || ludoState.rolled || cur.isBot);
+    }
+
+    document.getElementById("btnRollDice").addEventListener("click", rollLudoDice);
+    document.getElementById("btnLudoNew").addEventListener("click", newLudoGame);
+
+    // CHESS ENGINE
+    const GLYPHS = { wK: "♔", wQ: "♕", wR: "♖", wB: "♗", wN: "♘", wP: "♙", bK: "♚", bQ: "♛", bR: "♜", bB: "♝", bN: "♞", bP: "♟" };
+    const PVAL = { P: 100, N: 320, B: 330, R: 500, Q: 900, K: 20000 };
+
+    function makeChessBoard() {
+      const back = ["R", "N", "B", "Q", "K", "B", "N", "R"];
+      const b = Array.from({ length: 8 }, () => Array(8).fill(null));
+      for (let c = 0; c < 8; c++) { b[0][c] = "b" + back[c]; b[1][c] = "bP"; b[6][c] = "wP"; b[7][c] = "w" + back[c]; }
+      return b;
+    }
+
+    let chess = { board: makeChessBoard(), turn: "w", selected: null, legal: [], history: [], log: [], capW: [], capB: [], over: null };
+    const cloneB = (b) => b.map((r) => r.slice());
+    const inside = (r, c) => r >= 0 && r < 8 && c >= 0 && c < 8;
+
+    function kingSq(b, col) {
+      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (b[r][c] === col + "K") return [r, c];
+      return null;
+    }
+    function sqAttacked(b, tr, tc, by) {
+      const pd = by === "w" ? -1 : 1;
+      for (const dc of [-1, 1]) if (inside(tr - pd, tc + dc) && b[tr - pd][tc + dc] === by + "P") return true;
+      for (const [dr, dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) if (inside(tr+dr, tc+dc) && b[tr+dr][tc+dc] === by + "N") return true;
+      for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) if ((dr||dc) && inside(tr+dr, tc+dc) && b[tr+dr][tc+dc] === by + "K") return true;
+      for (const [dr, dc] of [[-1,0],[1,0],[0,-1],[0,1]]) {
+        let nr = tr + dr, nc = tc + dc;
+        while (inside(nr, nc)) { const p = b[nr][nc]; if (p) { if (p[0] === by && (p[1] === "R" || p[1] === "Q")) return true; break; } nr += dr; nc += dc; }
+      }
+      for (const [dr, dc] of [[-1,-1],[-1,1],[1,-1],[1,1]]) {
+        let nr = tr + dr, nc = tc + dc;
+        while (inside(nr, nc)) { const p = b[nr][nc]; if (p) { if (p[0] === by && (p[1] === "B" || p[1] === "Q")) return true; break; } nr += dr; nc += dc; }
+      }
+      return false;
+    }
+    const inCheck = (b, col) => { const k = kingSq(b, col); return k ? sqAttacked(b, k[0], k[1], col === "w" ? "b" : "w") : false; };
+
+    function pseudoSq(b, r, c) {
+      const p = b[r][c]; if (!p) return [];
+      const col = p[0], typ = p[1], foe = col === "w" ? "b" : "w", out = [];
+      if (typ === "P") {
+        const d = col === "w" ? -1 : 1, sr = col === "w" ? 6 : 1;
+        if (inside(r + d, c) && !b[r + d][c]) { out.push([r + d, c]); if (r === sr && !b[r + 2 * d][c]) out.push([r + 2 * d, c]); }
+        for (const dc of [-1, 1]) if (inside(r + d, c + dc) && b[r + d][c + dc] && b[r + d][c + dc][0] === foe) out.push([r + d, c + dc]);
+      } else if (typ === "N") {
+        for (const [dr, dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) if (inside(r+dr, c+dc) && (!b[r+dr][c+dc] || b[r+dr][c+dc][0] !== col)) out.push([r+dr, c+dc]);
+      } else if (typ === "K") {
+        for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) if ((dr||dc) && inside(r+dr, c+dc) && (!b[r+dr][c+dc] || b[r+dr][c+dc][0] !== col)) out.push([r+dr, c+dc]);
+      } else {
+        const dirs = [];
+        if (typ === "R" || typ === "Q") dirs.push([-1,0],[1,0],[0,-1],[0,1]);
+        if (typ === "B" || typ === "Q") dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);
+        for (const [dr, dc] of dirs) {
+          let nr = r + dr, nc = c + dc;
+          while (inside(nr, nc)) { if (!b[nr][nc]) out.push([nr, nc]); else { if (b[nr][nc][0] === foe) out.push([nr, nc]); break; } nr += dr; nc += dc; }
+        }
+      }
+      return out;
+    }
+
+    function legalSq(b, r, c) {
+      const p = b[r][c]; if (!p) return [];
+      return pseudoSq(b, r, c).filter(([tr, tc]) => { const nb = cloneB(b); nb[tr][tc] = nb[r][c]; nb[r][c] = null; return !inCheck(nb, p[0]); });
+    }
+    function allLegal(b, col) {
+      const res = [];
+      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (b[r][c] && b[r][c][0] === col) for (const [tr, tc] of legalSq(b, r, c)) res.push({ fr: r, fc: c, tr, tc });
+      return res;
+    }
+
+    function applyChess(fr, fc, tr, tc) {
+      chess.history.push({ board: cloneB(chess.board), turn: chess.turn, log: chess.log.slice(), capW: chess.capW.slice(), capB: chess.capB.slice(), over: chess.over });
+      const mv = chess.board[fr][fc], cap = chess.board[tr][tc];
+      let placed = mv;
+      if (mv[1] === "P" && (tr === 0 || tr === 7)) placed = mv[0] + "Q";
+      if (cap) { if (mv[0] === "w") chess.capW.push(GLYPHS[cap]); else chess.capB.push(GLYPHS[cap]); }
+      chess.board[tr][tc] = placed; chess.board[fr][fc] = null;
+      const f = "abcdefgh";
+      chess.log.push(`${GLYPHS[mv]} ${f[fc]}${8 - fr}→${f[tc]}${8 - tr}${cap ? "x" : ""}`);
+      chess.turn = chess.turn === "w" ? "b" : "w"; chess.selected = null; chess.legal = [];
+
+      if (allLegal(chess.board, chess.turn).length === 0) {
+        if (inCheck(chess.board, chess.turn)) {
+          chess.over = `Checkmate! ${chess.turn === "w" ? "Black" : "White"} wins!`;
+          addPlayerPoints(chess.turn === "w" ? 2 : 1, 2);
+        } else chess.over = "Stalemate! Draw.";
+      }
+      renderChess();
+      if (!chess.over && appState.chess.mode === "BOT" && chess.turn === "b") setTimeout(runChessBot, 220);
+    }
+
+    function runChessBot() {
+      if (activeScreen !== "chess" || chess.over || chess.turn !== "b") return;
+      const mvs = allLegal(chess.board, "b"); if (!mvs.length) return;
+      let pick = mvs[(Math.random() * mvs.length) | 0];
+      if (appState.chess.botLevel >= 2) {
+        let best = -Infinity;
+        for (const m of mvs) {
+          const nb = cloneB(chess.board), cap = nb[m.tr][m.tc];
+          nb[m.tr][m.tc] = nb[m.fr][m.fc]; nb[m.fr][m.fc] = null;
+          let sc = Math.random() * 15;
+          for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) { const p = nb[r][c]; if (p) sc += (p[0] === "b" ? 1 : -1) * (PVAL[p[1]] || 0); }
+          if (cap) sc += (PVAL[cap[1]] || 0) * 0.25;
+          if (sc > best) { best = sc; pick = m; }
+        }
+      }
+      applyChess(pick.fr, pick.fc, pick.tr, pick.tc);
+    }
+
+    function renderChess() {
+      const el = document.getElementById("chessBoard"); el.innerHTML = "";
+      const chk = inCheck(chess.board, chess.turn) ? chess.turn : null, kSq = chk ? kingSq(chess.board, chk) : null;
+      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+        const sq = document.createElement("div"); sq.className = `sq ${(r + c) % 2 === 0 ? "light" : "dark"}`;
+        if (chess.selected && chess.selected[0] === r && chess.selected[1] === c) sq.classList.add("selected");
+        if (chess.legal.some(([lr, lc]) => lr === r && lc === c)) { sq.classList.add("legal"); if (chess.board[r][c]) sq.classList.add("capture"); }
+        if (kSq && kSq[0] === r && kSq[1] === c) sq.classList.add("in-check");
+        if (chess.board[r][c]) sq.textContent = GLYPHS[chess.board[r][c]];
+        sq.addEventListener("click", () => {
+          if (chess.over || (appState.chess.mode === "BOT" && chess.turn !== "w")) return;
+          if (chess.selected && chess.legal.some(([lr, lc]) => lr === r && lc === c)) { applyChess(chess.selected[0], chess.selected[1], r, c); return; }
+          const p = chess.board[r][c];
+          if (p && p[0] === chess.turn) { chess.selected = [r, c]; chess.legal = legalSq(chess.board, r, c); } else { chess.selected = null; chess.legal = []; }
+          renderChess();
+        });
+        el.appendChild(sq);
+      }
+      document.getElementById("chessStatus").textContent = chess.over || `${chess.turn === "w" ? "White" : "Black"} to move${chk ? " — CHECK!" : ""}`;
+      document.getElementById("capByWhite").textContent = chess.capW.length ? chess.capW.join(" ") : "None";
+      document.getElementById("capByBlack").textContent = chess.capB.length ? chess.capB.join(" ") : "None";
+      document.getElementById("chessLog").innerHTML = chess.log.length ? chess.log.map((m, i) => `${i + 1}. ${m}`).join("<br>") : "No moves yet.";
+    }
+
+    function newChessGame() { chess = { board: makeChessBoard(), turn: "w", selected: null, legal: [], history: [], log: [], capW: [], capB: [], over: null }; renderChess(); }
+    document.getElementById("btnChessNew").addEventListener("click", newChessGame);
+    document.getElementById("btnChessUndo").addEventListener("click", () => { if (!chess.history.length) return; chess = { ...chess.history.pop(), selected: null, legal: [], history: chess.history }; renderChess(); });
+
+    applyThemeAndTouch();
+    renderPointsBar();
+    syncSettingsControls();
+    newLudoGame();
+
+    function loop() {
+      updatePong();
+      drawPong();
+      requestAnimationFrame(loop);
+    }
+    loop();
+  </script>
+</body>
+</html>
