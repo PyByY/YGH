@@ -91,8 +91,12 @@
       font-size: 0.8rem;
     }
 
+    .pt-chip.inactive {
+      opacity: 0.48;
+    }
+
     .pt-chip input {
-      width: 64px;
+      width: 60px;
       background: #141419;
       color: var(--text);
       border: 1px solid var(--border);
@@ -103,7 +107,7 @@
     }
 
     .pt-chip input:disabled {
-      opacity: 0.85;
+      opacity: 0.9;
       border-color: transparent;
       background: transparent;
     }
@@ -120,7 +124,7 @@
       align-items: center;
     }
 
-    button, select {
+    button, select, input[type="text"] {
       background: var(--bg);
       color: var(--text);
       border: 1px solid var(--border);
@@ -130,6 +134,12 @@
       font-weight: 600;
       cursor: pointer;
       transition: border-color 0.15s, transform 0.08s;
+    }
+
+    input[type="text"] {
+      cursor: text;
+      user-select: text;
+      -webkit-user-select: text;
     }
 
     button:hover:not(:disabled), select:hover:not(:disabled) {
@@ -185,6 +195,40 @@
     .hub-hero h1 { font-size: 1.4rem; margin-bottom: 4px; }
     .hub-hero p { color: var(--muted); font-size: 0.86rem; }
 
+    .roster-strip {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .roster-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .roster-pill {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .roster-pill.off {
+      opacity: 0.45;
+    }
+
     .game-grid {
       width: 100%;
       display: grid;
@@ -217,6 +261,7 @@
     }
     .game-card h2 { font-size: 1.15rem; }
     .game-card p { color: var(--muted); font-size: 0.84rem; line-height: 1.42; }
+    .best-line { font-size: 0.78rem; color: var(--accent); font-weight: 700; }
 
     .stage-wrap {
       position: relative;
@@ -277,7 +322,7 @@
     .overlay {
       position: absolute;
       inset: 0;
-      background: rgba(10, 12, 18, 0.82);
+      background: rgba(10, 12, 18, 0.86);
       backdrop-filter: blur(4px);
       display: none;
       flex-direction: column;
@@ -290,8 +335,8 @@
     }
 
     .overlay.active { display: flex; }
-    .overlay h2 { font-size: clamp(1.4rem, 3.8vw, 2.2rem); color: var(--ball); }
-    .overlay p { color: var(--muted); font-size: 0.9rem; }
+    .overlay h2 { font-size: clamp(1.35rem, 3.6vw, 2.1rem); color: var(--ball); }
+    .overlay p { color: var(--muted); font-size: 0.9rem; max-width: 520px; }
 
     .modal-backdrop {
       position: fixed;
@@ -308,7 +353,7 @@
     .modal-backdrop.open { display: flex; }
 
     .settings-modal {
-      width: min(560px, 100%);
+      width: min(620px, 100%);
       max-height: 88vh;
       background: #181a22;
       border: 1px solid var(--accent);
@@ -346,6 +391,7 @@
 
     .setting-row {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
@@ -353,6 +399,30 @@
       padding: 8px 10px;
       border-radius: 8px;
       font-size: 0.83rem;
+    }
+
+    .player-card-edit {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.82rem;
+    }
+
+    .player-card-edit .inputs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .player-card-edit input[type="text"] {
+      width: 135px;
     }
 
     .setting-row input[type="range"] { accent-color: var(--accent); }
@@ -369,7 +439,7 @@
     .range-wrap { display: flex; align-items: center; gap: 8px; }
     .val-badge { min-width: 54px; text-align: right; color: var(--accent); font-weight: 700; font-size: 0.78rem; }
 
-    /* CHESS + ANIMATION */
+    /* CHESS */
     .chess-arena {
       width: 100%;
       max-width: 860px;
@@ -433,13 +503,9 @@
       height: 100%;
       pointer-events: none;
       filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35));
-      transition: transform 0.14s ease;
     }
 
-    .sq.last-move {
-      box-shadow: inset 0 0 0 3px rgba(250, 204, 21, 0.55);
-    }
-
+    .sq.last-move { box-shadow: inset 0 0 0 3px rgba(250, 204, 21, 0.55); }
     .sq.light { background: #e2e8f0; }
     .sq.dark { background: #475569; }
     .sq.selected { background: #7dd3fc !important; outline: 3px solid var(--accent); outline-offset: -3px; }
@@ -547,16 +613,8 @@
       transition: transform 0.14s ease, box-shadow 0.14s ease;
     }
 
-    .token-dot.hopping {
-      transform: scale(1.32) translateY(-2px);
-      box-shadow: 0 6px 14px rgba(255, 255, 255, 0.55);
-    }
-
-    .token-dot.movable {
-      outline: 2px solid #fff;
-      box-shadow: 0 0 12px #fff;
-      animation: tokenPulse 0.65s infinite alternate;
-    }
+    .token-dot.hopping { transform: scale(1.32) translateY(-2px); box-shadow: 0 6px 14px rgba(255, 255, 255, 0.55); }
+    .token-dot.movable { outline: 2px solid #fff; box-shadow: 0 0 12px #fff; animation: tokenPulse 0.65s infinite alternate; }
 
     @keyframes tokenPulse {
       from { transform: scale(1.06); }
@@ -601,9 +659,7 @@
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
     }
 
-    .dice-face.rolling {
-      animation: diceTumble 0.42s ease-in-out infinite;
-    }
+    .dice-face.rolling { animation: diceTumble 0.42s ease-in-out infinite; }
 
     @keyframes diceTumble {
       0% { transform: rotate(0deg) scale(1); }
@@ -661,6 +717,9 @@
       <button id="btnNavSnake">Snake</button>
       <button id="btnNavTtt">Tic-Tac-Toe</button>
       <button id="btnNavFlappy">Flappy</button>
+      <button id="btnNavReflex">Reflex</button>
+      <button id="btnNavAim">Aim</button>
+      <button id="btnOpenPlayers">Players</button>
       <button id="btnOpenSettings" class="primary">Settings</button>
     </div>
   </header>
@@ -679,58 +738,84 @@
     <div class="hub-hero">
       <div>
         <h1>All-in-One Arcade &amp; Board Hub</h1>
-        <p>Every screen has Settings, per-mode options save automatically, and points can be locked by password or exported.</p>
+        <p>Every game features 4 rounds with start prompts, active player selection, custom player names &amp; countries, and auto-saved scores.</p>
       </div>
-      <div class="tag">6 PLAYABLE GAMES</div>
+      <div class="tag">4 ROUNDS PER GAME</div>
+    </div>
+
+    <div class="roster-strip">
+      <div class="roster-pills" id="hubRosterPills"></div>
+      <button onclick="openPlayerModal()">Edit Players &amp; Countries</button>
     </div>
 
     <div class="game-grid">
       <div class="game-card playable">
         <div>
-          <div class="card-top"><h2>Pong Studio</h2><span class="tag">PLAYABLE</span></div>
-          <p style="margin-top:8px;">GNOME Adwaita + 5 styles, power-ups, trails, spin curve, chaos, and 2P or AI.</p>
+          <div class="card-top"><h2>Pong Studio</h2><span class="tag">4 ROUNDS</span></div>
+          <p style="margin-top:8px;">4-round matches with start prompts, power-ups, trails, spin curve, chaos, and 2P or AI.</p>
+          <p id="hubPongBest" class="best-line" style="margin-top:6px;">Best Score: 0</p>
         </div>
         <button class="primary" onclick="showScreen('pong')">Play Pong</button>
       </div>
 
       <div class="game-card playable">
         <div>
-          <div class="card-top"><h2>Chess</h2><span class="tag">ANIMATED</span></div>
-          <p style="margin-top:8px;">Smooth piece slide animation, configurable bots or 2P, board flip, hints, and Undo.</p>
+          <div class="card-top"><h2>Chess</h2><span class="tag">4 ROUNDS</span></div>
+          <p style="margin-top:8px;">4-round series with piece slide animation, castling, en passant, promotion choice, bots, and Undo.</p>
         </div>
         <button class="primary" onclick="showScreen('chess')">Play Chess</button>
       </div>
 
       <div class="game-card playable">
         <div>
-          <div class="card-top"><h2>Ludo</h2><span class="tag">ANIMATED</span></div>
-          <p style="margin-top:8px;">Step-by-step token hopping, animated dice, safe stars, captures, and 2–4P/bot support.</p>
+          <div class="card-top"><h2>Ludo</h2><span class="tag">4 ROUNDS</span></div>
+          <p style="margin-top:8px;">4-round Ludo series with animated dice, token hopping, safe stars, captures, and bots.</p>
         </div>
         <button class="primary" onclick="showScreen('ludo')">Play Ludo</button>
       </div>
 
       <div class="game-card playable">
         <div>
-          <div class="card-top"><h2>Modern Snake</h2><span class="tag">PLAYABLE</span></div>
-          <p style="margin-top:8px;">Sleek rounded snake with glowing food, wall or wrap-around mode, and speed control.</p>
+          <div class="card-top"><h2>Modern Snake</h2><span class="tag">4 ROUNDS</span></div>
+          <p style="margin-top:8px;">4-round snake run with start prompts, solid or wrap walls, and speed control.</p>
+          <p id="hubSnakeBest" class="best-line" style="margin-top:6px;">Best Score: 0</p>
         </div>
         <button class="primary" onclick="showScreen('snake')">Play Snake</button>
       </div>
 
       <div class="game-card playable">
         <div>
-          <div class="card-top"><h2>Tic-Tac-Toe</h2><span class="tag">PLAYABLE</span></div>
-          <p style="margin-top:8px;">Fast 3x3 matches against a configurable bot or a second player with win highlighting.</p>
+          <div class="card-top"><h2>Tic-Tac-Toe</h2><span class="tag">4 ROUNDS</span></div>
+          <p style="margin-top:8px;">4-round 3x3 series with round start messages against a smart/casual bot or 2P.</p>
         </div>
         <button class="primary" onclick="showScreen('ttt')">Play Tic-Tac-Toe</button>
       </div>
 
       <div class="game-card playable">
         <div>
-          <div class="card-top"><h2>Flappy Bird</h2><span class="tag">PLAYABLE</span></div>
-          <p style="margin-top:8px;">Flap through capped pipes with customizable gap, speed, and gravity.</p>
+          <div class="card-top"><h2>Flappy Bird</h2><span class="tag">4 ROUNDS</span></div>
+          <p style="margin-top:8px;">4-round flap series with start prompts, capped pipes, and customizable gap/gravity.</p>
+          <p id="hubFlappyBest" class="best-line" style="margin-top:6px;">Best Score: 0</p>
         </div>
         <button class="primary" onclick="showScreen('flappy')">Play Flappy Bird</button>
+      </div>
+
+      <div class="game-card playable">
+        <div>
+          <div class="card-top"><h2>Reaction Reflex</h2><span class="tag">4 ROUNDS</span></div>
+          <p style="margin-top:8px;">4 rounds of reflex testing with start prompts before each round.</p>
+          <p id="hubReflexBest" class="best-line" style="margin-top:6px;">Best Score: 0 pts</p>
+        </div>
+        <button class="primary" onclick="showScreen('reflex')">Play Reflex</button>
+      </div>
+
+      <div class="game-card playable">
+        <div>
+          <div class="card-top"><h2>Aim Rounds</h2><span class="tag">4 ROUNDS</span></div>
+          <p style="margin-top:8px;">4 rounds with start prompts for active players; top round/match scorer wins +1 point.</p>
+          <p id="hubAimBest" class="best-line" style="margin-top:6px;">Best Score: 0</p>
+        </div>
+        <button class="primary" onclick="showScreen('aim')">Play Aim</button>
       </div>
     </div>
   </section>
@@ -739,10 +824,11 @@
   <section id="screenPong" class="screen">
     <div class="topbar">
       <div class="brand">PONG STUDIO</div>
-      <div class="status-pill">P1: W/S &nbsp;|&nbsp; P2: ↑/↓ &nbsp;|&nbsp; Space: Pause</div>
+      <div id="pongRoundPill" class="status-pill">Round 1/4</div>
       <div class="btn-group">
+        <span id="pongBestLabel" class="status-pill">Best: 0</span>
         <button id="btnPongPause">Pause</button>
-        <button id="btnPongReset">Reset</button>
+        <button id="btnPongReset">Reset Series</button>
         <button class="primary" onclick="openSettingsTab('pong')">Pong Settings</button>
       </div>
     </div>
@@ -750,10 +836,10 @@
     <div class="stage-wrap">
       <canvas id="pongCanvas" width="920" height="620"></canvas>
       <div id="pongOverlay" class="overlay">
-        <h2 id="pongOverlayTitle">PAUSED</h2>
-        <p id="pongOverlaySub">Press Space or click Resume</p>
+        <h2 id="pongOverlayTitle">ROUND 1 OF 4</h2>
+        <p id="pongOverlaySub">Press Start Round to begin</p>
         <div class="btn-group">
-          <button id="btnPongResume" class="primary">Resume / Play Again</button>
+          <button id="btnPongResume" class="primary">Start Round</button>
           <button onclick="openSettingsTab('pong')">Settings</button>
         </div>
       </div>
@@ -761,14 +847,14 @@
 
     <div id="touchDeck" class="touch-deck">
       <div class="pad-cluster">
-        <span class="pad-label p1">P1</span>
+        <span id="p1PadName" class="pad-label p1">P1</span>
         <button id="p1UpBtn" class="touch-btn">▲</button>
         <button id="p1DownBtn" class="touch-btn">▼</button>
       </div>
       <div class="pad-cluster">
         <button id="p2UpBtn" class="touch-btn">▲</button>
         <button id="p2DownBtn" class="touch-btn">▼</button>
-        <span class="pad-label p2">P2</span>
+        <span id="p2PadName" class="pad-label p2">P2</span>
       </div>
     </div>
   </section>
@@ -777,9 +863,10 @@
   <section id="screenChess" class="screen">
     <div class="topbar">
       <div class="brand">CHESS</div>
+      <div id="chessRoundPill" class="status-pill">Round 1/4</div>
       <div class="btn-group">
         <button id="btnChessUndo">Undo</button>
-        <button id="btnChessNew" class="primary">New Game</button>
+        <button id="btnChessNew" class="primary">New Series</button>
         <button onclick="openSettingsTab('chess')">Chess Settings</button>
       </div>
     </div>
@@ -788,6 +875,21 @@
       <div class="chess-stage">
         <div id="chessBoard" class="chess-board"></div>
         <div id="chessAnimLayer" class="chess-anim-layer"></div>
+        <div id="promoModal" class="overlay">
+          <h2>Promote Pawn</h2>
+          <p>Choose a piece for promotion:</p>
+          <div class="btn-group">
+            <button class="primary" onclick="finishPromotion('Q')">Queen</button>
+            <button onclick="finishPromotion('R')">Rook</button>
+            <button onclick="finishPromotion('B')">Bishop</button>
+            <button onclick="finishPromotion('N')">Knight</button>
+          </div>
+        </div>
+        <div id="chessRoundModal" class="overlay">
+          <h2 id="chessRoundTitle">ROUND 1 OF 4</h2>
+          <p id="chessRoundSub">Click Start Round to begin</p>
+          <button id="btnChessStartRound" class="primary">Start Round</button>
+        </div>
       </div>
       <aside class="chess-sidebar">
         <div id="chessStatus" class="info-box" style="font-weight:700; color:var(--accent);">White to move</div>
@@ -807,16 +909,24 @@
   <section id="screenLudo" class="screen">
     <div class="topbar">
       <div class="brand">LUDO</div>
+      <div id="ludoRoundPill" class="status-pill">Round 1/4</div>
       <div class="btn-group">
-        <button id="btnLudoNew" class="primary">New Ludo Game</button>
+        <button id="btnLudoNew" class="primary">New Ludo Series</button>
         <button onclick="openSettingsTab('ludo')">Ludo Settings</button>
       </div>
     </div>
 
     <div class="ludo-layout">
-      <div id="ludoBoard" class="ludo-board"></div>
+      <div class="stage-wrap" style="max-width:480px; aspect-ratio:1/1;">
+        <div id="ludoBoard" class="ludo-board" style="width:100%; height:100%;"></div>
+        <div id="ludoRoundModal" class="overlay">
+          <h2 id="ludoRoundTitle">ROUND 1 OF 4</h2>
+          <p id="ludoRoundSub">Click Start Round to begin</p>
+          <button id="btnLudoStartRound" class="primary">Start Round</button>
+        </div>
+      </div>
       <aside class="ludo-panel">
-        <div id="ludoTurnInfo" class="info-box" style="font-weight:700; color:var(--accent);">Red's turn</div>
+        <div id="ludoTurnInfo" class="info-box" style="font-weight:700; color:var(--accent);">Turn</div>
         <div class="dice-box">
           <div>
             <div style="font-size:0.72rem; color:var(--muted); margin-bottom:4px;">DICE</div>
@@ -833,19 +943,21 @@
   <section id="screenSnake" class="screen">
     <div class="topbar">
       <div class="brand">MODERN SNAKE</div>
-      <div id="snakeScoreLabel" class="status-pill">Score: 0</div>
       <div class="btn-group">
-        <button id="btnSnakeNew" class="primary">Restart</button>
+        <span id="snakeRoundPill" class="status-pill">Round 1/4</span>
+        <span id="snakeScoreLabel" class="status-pill">Score: 0</span>
+        <span id="snakeBestLabel" class="status-pill">Best: 0</span>
+        <button id="btnSnakeNew" class="primary">New Series</button>
         <button onclick="openSettingsTab('snake')">Snake Settings</button>
       </div>
     </div>
     <div class="stage-wrap">
       <canvas id="snakeCanvas" width="920" height="620"></canvas>
       <div id="snakeOverlay" class="overlay">
-        <h2 id="snakeOverlayTitle">GAME OVER</h2>
-        <p id="snakeOverlaySub">Press Restart or Space to play again</p>
+        <h2 id="snakeOverlayTitle">ROUND 1 OF 4</h2>
+        <p id="snakeOverlaySub">Click Start Round to begin</p>
         <div class="btn-group">
-          <button id="btnSnakeRetry" class="primary">Play Again</button>
+          <button id="btnSnakeRetry" class="primary">Start Round</button>
           <button onclick="openSettingsTab('snake')">Settings</button>
         </div>
       </div>
@@ -857,13 +969,19 @@
     <div class="topbar">
       <div class="brand">TIC-TAC-TOE</div>
       <div class="btn-group">
-        <button id="btnTttNew" class="primary">New Round</button>
+        <span id="tttRoundPill" class="status-pill">Round 1/4</span>
+        <button id="btnTttNew" class="primary">New Series</button>
         <button onclick="openSettingsTab('ttt')">Tic-Tac-Toe Settings</button>
       </div>
     </div>
-    <div class="ttt-wrap">
+    <div class="ttt-wrap" style="position:relative;">
       <div id="tttStatus" class="info-box" style="font-weight:700; color:var(--accent); width:100%; text-align:center;">Player X's turn</div>
       <div id="tttBoard" class="ttt-board"></div>
+      <div id="tttOverlay" class="overlay" style="border-radius:14px;">
+        <h2 id="tttOverlayTitle">ROUND 1 OF 4</h2>
+        <p id="tttOverlaySub">Click Start Round to begin</p>
+        <button id="btnTttStartRound" class="primary">Start Round</button>
+      </div>
     </div>
   </section>
 
@@ -873,22 +991,86 @@
       <div class="brand">FLAPPY BIRD</div>
       <div class="status-pill">Space / ↑ / Click to Flap</div>
       <div class="btn-group">
-        <button id="btnFlappyNew" class="primary">Restart</button>
+        <span id="flappyRoundPill" class="status-pill">Round 1/4</span>
+        <span id="flappyBestLabel" class="status-pill">Best: 0</span>
+        <button id="btnFlappyNew" class="primary">New Series</button>
         <button onclick="openSettingsTab('flappy')">Flappy Settings</button>
       </div>
     </div>
     <div class="stage-wrap">
       <canvas id="flappyCanvas" width="920" height="620"></canvas>
       <div id="flappyOverlay" class="overlay">
-        <h2 id="flappyOverlayTitle">CRASHED!</h2>
-        <p id="flappyOverlaySub">Press Space or click Play Again</p>
+        <h2 id="flappyOverlayTitle">ROUND 1 OF 4</h2>
+        <p id="flappyOverlaySub">Click Start Round to begin</p>
         <div class="btn-group">
-          <button id="btnFlappyRetry" class="primary">Play Again</button>
+          <button id="btnFlappyRetry" class="primary">Start Round</button>
           <button onclick="openSettingsTab('flappy')">Settings</button>
         </div>
       </div>
     </div>
   </section>
+
+  <!-- REACTION REFLEX -->
+  <section id="screenReflex" class="screen">
+    <div class="topbar">
+      <div class="brand">REACTION REFLEX</div>
+      <div class="btn-group">
+        <span id="reflexRoundPill" class="status-pill">Round 1/4</span>
+        <span id="reflexScoreLabel" class="status-pill">Score: 0</span>
+        <span id="reflexBestLabel" class="status-pill">Best: 0 pts</span>
+        <button id="btnReflexNew" class="primary">New Series</button>
+        <button onclick="openSettingsTab('reflex')">Reflex Settings</button>
+      </div>
+    </div>
+    <div class="stage-wrap">
+      <canvas id="reflexCanvas" width="920" height="620"></canvas>
+      <div id="reflexOverlay" class="overlay">
+        <h2 id="reflexOverlayTitle">ROUND 1 OF 4</h2>
+        <p id="reflexOverlaySub">Click Start Round to begin</p>
+        <div class="btn-group">
+          <button id="btnReflexRetry" class="primary">Start Round</button>
+          <button onclick="openSettingsTab('reflex')">Settings</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AIM ROUNDS -->
+  <section id="screenAim" class="screen">
+    <div class="topbar">
+      <div class="brand">AIM ROUNDS</div>
+      <div class="btn-group">
+        <span id="aimTurnLabel" class="status-pill">P1 • Round 1/4</span>
+        <span id="aimScoreLabel" class="status-pill">Round: 0 | Total: 0</span>
+        <span id="aimBestLabel" class="status-pill">Best: 0</span>
+        <button id="btnAimNew" class="primary">New Series</button>
+        <button onclick="openSettingsTab('aim')">Aim Settings</button>
+      </div>
+    </div>
+    <div class="stage-wrap">
+      <canvas id="aimCanvas" width="920" height="620"></canvas>
+      <div id="aimOverlay" class="overlay">
+        <h2 id="aimOverlayTitle">ROUND 1 OF 4</h2>
+        <p id="aimOverlaySub">Click Start Round to begin</p>
+        <div class="btn-group">
+          <button id="btnAimRetry" class="primary">Start Round</button>
+          <button onclick="openSettingsTab('aim')">Settings</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLAYER PROFILE & ACTIVE PLAYER MODAL -->
+  <div id="playerModal" class="modal-backdrop">
+    <div class="settings-modal">
+      <div class="settings-header">
+        <h3>PLAYERS &amp; COUNTRIES</h3>
+        <button id="btnClosePlayers">Close</button>
+      </div>
+      <p class="status-pill">Choose which players are active and set each player's name and country.</p>
+      <div id="playerRosterEditors"></div>
+    </div>
+  </div>
 
   <!-- SETTINGS MODAL -->
   <div id="settingsModal" class="modal-backdrop">
@@ -906,6 +1088,8 @@
         <button class="tab-btn" data-tab="snake">Snake</button>
         <button class="tab-btn" data-tab="ttt">Tic-Tac-Toe</button>
         <button class="tab-btn" data-tab="flappy">Flappy</button>
+        <button class="tab-btn" data-tab="reflex">Reflex</button>
+        <button class="tab-btn" data-tab="aim">Aim</button>
       </div>
 
       <div id="tab-general" class="tab-pane active">
@@ -929,6 +1113,10 @@
           <select id="cfgTouch"><option value="true">ON</option><option value="false">OFF</option></select>
         </div>
         <div class="setting-row">
+          <label>Player Names &amp; Countries</label>
+          <button onclick="settingsModal.classList.remove('open'); openPlayerModal();">Configure Players</button>
+        </div>
+        <div class="setting-row">
           <label>Points Lock Status</label>
           <span id="pointsLockStatus" class="val-badge">LOCKED</span>
         </div>
@@ -946,7 +1134,7 @@
         </div>
         <div class="setting-row">
           <label>Reset Saved Data</label>
-          <button id="btnFactoryReset" class="danger">Reset Settings &amp; Points</button>
+          <button id="btnFactoryReset" class="danger">Reset Settings, Scores &amp; Points</button>
         </div>
       </div>
 
@@ -970,8 +1158,8 @@
           <select id="cfgPongSparks"><option value="true">ON</option><option value="false">OFF</option></select>
         </div>
         <div class="setting-row">
-          <label for="cfgPongWinScore">Winning Score</label>
-          <div class="range-wrap"><input id="cfgPongWinScore" type="range" min="3" max="21" step="1" /><span id="badgePongWinScore" class="val-badge"></span></div>
+          <label for="cfgPongWinScore">Round Target Score</label>
+          <div class="range-wrap"><input id="cfgPongWinScore" type="range" min="3" max="15" step="1" /><span id="badgePongWinScore" class="val-badge"></span></div>
         </div>
         <div class="setting-row">
           <label for="cfgPongCurve">Spin Curve</label>
@@ -1119,21 +1307,46 @@
           <div class="range-wrap"><input id="cfgFlappyGravity" type="range" min="0.25" max="0.7" step="0.05" /><span id="badgeFlappyGravity" class="val-badge"></span></div>
         </div>
       </div>
+
+      <div id="tab-reflex" class="tab-pane">
+        <div class="setting-row">
+          <label for="cfgReflexTargets">Targets per Round</label>
+          <div class="range-wrap"><input id="cfgReflexTargets" type="range" min="2" max="8" step="1" /><span id="badgeReflexTargets" class="val-badge"></span></div>
+        </div>
+      </div>
+
+      <div id="tab-aim" class="tab-pane">
+        <div class="setting-row">
+          <label for="cfgAimRadius">Target Radius</label>
+          <div class="range-wrap"><input id="cfgAimRadius" type="range" min="16" max="44" step="2" /><span id="badgeAimRadius" class="val-badge"></span></div>
+        </div>
+        <div class="setting-row">
+          <label for="cfgAimRoundSec">Round Duration</label>
+          <div class="range-wrap"><input id="cfgAimRoundSec" type="range" min="3" max="12" step="1" /><span id="badgeAimRoundSec" class="val-badge"></span></div>
+        </div>
+      </div>
     </div>
   </div>
 
-  <!-- HIDDEN PANEL (CTRL+K) -->
+  <!-- UPGRADED HIDDEN PANEL (CTRL+K) -->
   <div id="secretBackdrop" class="modal-backdrop">
     <div class="settings-modal">
       <div class="settings-header">
-        <h3 id="secretTitle">PANEL</h3>
+        <h3 id="secretTitle">COMMAND PANEL</h3>
         <button id="btnCloseSecret">Close</button>
       </div>
       <div class="settings-tabs">
-        <button class="tab-btn active" data-stab="tools">Tools</button>
+        <button class="tab-btn active" data-stab="players">Players</button>
+        <button class="tab-btn" data-stab="points">Points</button>
+        <button class="tab-btn" data-stab="wins">Quick Wins</button>
         <button class="tab-btn" data-stab="security">Password</button>
       </div>
-      <div id="stab-tools" class="tab-pane active">
+
+      <div id="stab-players" class="tab-pane active">
+        <div id="secretPlayerToggles"></div>
+      </div>
+
+      <div id="stab-points" class="tab-pane">
         <div class="setting-row">
           <label for="secTargetPlayer">Target Player</label>
           <select id="secTargetPlayer">
@@ -1155,18 +1368,26 @@
           <button id="btnSecAdd25">+25</button>
         </div>
         <div class="setting-row">
-          <label>Pong Auto-Win Match</label>
-          <button id="btnSecPongWin" class="primary">Win Pong</button>
-        </div>
-        <div class="setting-row">
-          <label>Ludo Instant Win</label>
-          <button id="btnSecLudoWin" class="primary">Win Ludo</button>
-        </div>
-        <div class="setting-row">
-          <label>Tic-Tac-Toe Instant Win</label>
-          <button id="btnSecTttWin" class="primary">Win TTT</button>
+          <label>Reset All Points to 0</label>
+          <button id="btnSecResetPts" class="danger">Zero Points</button>
         </div>
       </div>
+
+      <div id="stab-wins" class="tab-pane">
+        <div class="setting-row">
+          <label>Pong Auto-Win Round</label>
+          <button id="btnSecPongWin" class="primary">Win Pong Round</button>
+        </div>
+        <div class="setting-row">
+          <label>Ludo Instant Round Win</label>
+          <button id="btnSecLudoWin" class="primary">Win Ludo Round</button>
+        </div>
+        <div class="setting-row">
+          <label>Tic-Tac-Toe Instant Round Win</label>
+          <button id="btnSecTttWin" class="primary">Win TTT Round</button>
+        </div>
+      </div>
+
       <div id="stab-security" class="tab-pane">
         <div class="setting-row">
           <label for="secPwdCurrent">Current Code</label>
@@ -1185,18 +1406,50 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "minigame_hub_state_v6";
+    const STORAGE_KEY = "minigame_hub_state_v9";
+    const TOTAL_ROUNDS = 4;
     const DICE_GLYPHS = ["", "⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
+
+    const COUNTRIES = [
+      { code: "SA", name: "Saudi Arabia", flag: "🇸🇦" },
+      { code: "US", name: "United States", flag: "🇺🇸" },
+      { code: "GB", name: "United Kingdom", flag: "🇬🇧" },
+      { code: "CA", name: "Canada", flag: "🇨🇦" },
+      { code: "DE", name: "Germany", flag: "🇩🇪" },
+      { code: "FR", name: "France", flag: "🇫🇷" },
+      { code: "JP", name: "Japan", flag: "🇯🇵" },
+      { code: "KR", name: "South Korea", flag: "🇰🇷" },
+      { code: "BR", name: "Brazil", flag: "🇧🇷" },
+      { code: "AE", name: "UAE", flag: "🇦🇪" },
+      { code: "EG", name: "Egypt", flag: "🇪🇬" },
+      { code: "IN", name: "India", flag: "🇮🇳" },
+    ];
+
+    function countryFlag(code) {
+      return (COUNTRIES.find((c) => c.code === code) || COUNTRIES[0]).flag;
+    }
+
+    function playerLabel(pNum) {
+      const info = appState.players[`P${pNum}`] || { name: `Player ${pNum}`, country: "SA" };
+      return `${countryFlag(info.country)} ${info.name || `Player ${pNum}`}`;
+    }
 
     const defaultState = {
       password: "0312",
       secretCode: "530312",
+      players: {
+        P1: { name: "Player 1", country: "SA", active: true },
+        P2: { name: "Player 2", country: "US", active: true },
+        P3: { name: "Player 3", country: "GB", active: false },
+        P4: { name: "Player 4", country: "JP", active: false },
+      },
       points: { P1: 0, P2: 0, P3: 0, P4: 0 },
+      highScores: { pong: 0, snake: 0, flappy: 0, reflex: 0, aim: 0 },
       general: { style: "GNOME", sound: true, touchControls: true },
       pong: {
         powerups: true, trail: "SHORT", pulse: true, sparks: true,
         spinCurve: 0.25, chaosSpin: 0.35, baseSpeed: 7.0, maxSpeed: 18.0,
-        speedRamp: 0.06, paddleHeight: 110, paddleSpeed: 8.5, winScore: 7,
+        speedRamp: 0.06, paddleHeight: 110, paddleSpeed: 8.5, winScore: 5,
         p1Mode: "HUMAN", p2Mode: "HUMAN", botSkill: 0.95,
       },
       chess: { mode: "BOT", botLevel: 2, animateMoves: true, flipBoard: false, showHints: true, showLog: true },
@@ -1204,6 +1457,8 @@
       snake: { stepMs: 115, wrapWalls: false },
       ttt: { mode: "BOT", botLevel: "smart" },
       flappy: { pipeGap: 160, speed: 3.8, gravity: 0.42 },
+      reflex: { targetsPerRound: 4, minDelayMs: 650, maxDelayMs: 1800 },
+      aim: { targetRadius: 28, roundMs: 6000 },
     };
 
     function loadState() {
@@ -1214,7 +1469,14 @@
         return {
           password: p.password || "0312",
           secretCode: p.secretCode || "530312",
+          players: {
+            P1: { ...defaultState.players.P1, ...(p.players?.P1 || {}) },
+            P2: { ...defaultState.players.P2, ...(p.players?.P2 || {}) },
+            P3: { ...defaultState.players.P3, ...(p.players?.P3 || {}) },
+            P4: { ...defaultState.players.P4, ...(p.players?.P4 || {}) },
+          },
           points: { ...defaultState.points, ...(p.points || {}) },
+          highScores: { ...defaultState.highScores, ...(p.highScores || {}) },
           general: { ...defaultState.general, ...(p.general || {}) },
           pong: { ...defaultState.pong, ...(p.pong || {}) },
           chess: { ...defaultState.chess, ...(p.chess || {}) },
@@ -1222,6 +1484,8 @@
           snake: { ...defaultState.snake, ...(p.snake || {}) },
           ttt: { ...defaultState.ttt, ...(p.ttt || {}) },
           flappy: { ...defaultState.flappy, ...(p.flappy || {}) },
+          reflex: { ...defaultState.reflex, ...(p.reflex || {}) },
+          aim: { ...defaultState.aim, ...(p.aim || {}) },
         };
       } catch (_) {
         return structuredClone(defaultState);
@@ -1231,6 +1495,150 @@
     const appState = loadState();
     let pointsUnlocked = false;
     function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (_) {} }
+
+    function getActivePlayerNums() {
+      const nums = [1, 2, 3, 4].filter((n) => appState.players[`P${n}`]?.active);
+      return nums.length ? nums : [1, 2];
+    }
+
+    function renderRosterUI() {
+      const strip = document.getElementById("hubRosterPills");
+      if (strip) {
+        strip.innerHTML = "";
+        for (let n = 1; n <= 4; n++) {
+          const info = appState.players[`P${n}`];
+          const pill = document.createElement("div");
+          pill.className = `roster-pill ${info.active ? "" : "off"}`.trim();
+          pill.textContent = `${countryFlag(info.country)} ${info.name} (${info.active ? "Active" : "Off"})`;
+          strip.appendChild(pill);
+        }
+      }
+      document.getElementById("p1PadName").textContent = appState.players.P1.name;
+      document.getElementById("p2PadName").textContent = appState.players.P2.name;
+      renderPointsBar();
+    }
+
+    function renderPlayerModals() {
+      const editors = document.getElementById("playerRosterEditors");
+      const secToggles = document.getElementById("secretPlayerToggles");
+      editors.innerHTML = "";
+      secToggles.innerHTML = "";
+
+      for (let n = 1; n <= 4; n++) {
+        const key = `P${n}`;
+        const p = appState.players[key];
+
+        const row = document.createElement("div");
+        row.className = "player-card-edit";
+
+        const chkWrap = document.createElement("label");
+        chkWrap.style.display = "flex";
+        chkWrap.style.alignItems = "center";
+        chkWrap.style.gap = "6px";
+        chkWrap.style.cursor = "pointer";
+        const chk = document.createElement("input");
+        chk.type = "checkbox";
+        chk.checked = Boolean(p.active);
+        chk.addEventListener("change", () => {
+          const activeCount = [1, 2, 3, 4].filter((x) => appState.players[`P${x}`].active).length;
+          if (!chk.checked && activeCount <= 1) {
+            chk.checked = true;
+            alert("At least 1 player must stay active.");
+            return;
+          }
+          p.active = chk.checked;
+          saveState();
+          renderRosterUI();
+          renderPlayerModals();
+        });
+        const title = document.createElement("strong");
+        title.textContent = `Slot ${n}:`;
+        chkWrap.appendChild(chk);
+        chkWrap.appendChild(title);
+
+        const inputs = document.createElement("div");
+        inputs.className = "inputs";
+
+        const nameInp = document.createElement("input");
+        nameInp.type = "text";
+        nameInp.value = p.name;
+        nameInp.placeholder = `Player ${n}`;
+        nameInp.addEventListener("change", () => {
+          p.name = nameInp.value.trim() || `Player ${n}`;
+          saveState();
+          renderRosterUI();
+        });
+
+        const sel = document.createElement("select");
+        for (const c of COUNTRIES) {
+          const opt = document.createElement("option");
+          opt.value = c.code;
+          opt.textContent = `${c.flag} ${c.name}`;
+          if (p.country === c.code) opt.selected = true;
+          sel.appendChild(opt);
+        }
+        sel.addEventListener("change", () => {
+          p.country = sel.value;
+          saveState();
+          renderRosterUI();
+        });
+
+        inputs.appendChild(nameInp);
+        inputs.appendChild(sel);
+        row.appendChild(chkWrap);
+        row.appendChild(inputs);
+        editors.appendChild(row);
+
+        const sRow = document.createElement("div");
+        sRow.className = "setting-row";
+        sRow.innerHTML = `<span>${countryFlag(p.country)} <strong>${p.name}</strong> (P${n})</span>`;
+        const sBtn = document.createElement("button");
+        sBtn.className = p.active ? "primary" : "";
+        sBtn.textContent = p.active ? "Active (Click to Off)" : "Inactive (Click to On)";
+        sBtn.addEventListener("click", () => {
+          const activeCount = [1, 2, 3, 4].filter((x) => appState.players[`P${x}`].active).length;
+          if (p.active && activeCount <= 1) return;
+          p.active = !p.active;
+          saveState();
+          renderRosterUI();
+          renderPlayerModals();
+        });
+        sRow.appendChild(sBtn);
+        secToggles.appendChild(sRow);
+      }
+    }
+
+    const playerModal = document.getElementById("playerModal");
+    function openPlayerModal() {
+      renderPlayerModals();
+      playerModal.classList.add("open");
+    }
+    document.getElementById("btnOpenPlayers").addEventListener("click", openPlayerModal);
+    document.getElementById("btnClosePlayers").addEventListener("click", () => playerModal.classList.remove("open"));
+    playerModal.addEventListener("click", (e) => { if (e.target === playerModal) playerModal.classList.remove("open"); });
+
+    function renderHighScoreBadges() {
+      const hs = appState.highScores || {};
+      const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+      setTxt("hubPongBest", `Best Score: ${hs.pong || 0}`);
+      setTxt("hubSnakeBest", `Best Score: ${hs.snake || 0}`);
+      setTxt("hubFlappyBest", `Best Score: ${hs.flappy || 0}`);
+      setTxt("hubReflexBest", `Best Score: ${hs.reflex || 0} pts`);
+      setTxt("hubAimBest", `Best Score: ${hs.aim || 0}`);
+      setTxt("pongBestLabel", `Best: ${hs.pong || 0}`);
+      setTxt("snakeBestLabel", `Best: ${hs.snake || 0}`);
+      setTxt("flappyBestLabel", `Best: ${hs.flappy || 0}`);
+      setTxt("reflexBestLabel", `Best: ${hs.reflex || 0} pts`);
+      setTxt("aimBestLabel", `Best: ${hs.aim || 0}`);
+    }
+
+    function recordHighScore(gameKey, score) {
+      if ((score || 0) > (appState.highScores[gameKey] || 0)) {
+        appState.highScores[gameKey] = score;
+        saveState();
+        renderHighScoreBadges();
+      }
+    }
 
     const THEMES = {
       GNOME: { bg: "#1e1e24", grid: "#2a2a32", line: "#484a56", p1: "#3584e4", p2: "#ff7800", ball: "#f6f5f4", text: "#f6f5f4", muted: "#9a9996", accent: "#62a0ea" },
@@ -1252,10 +1660,16 @@
 
     function renderPointsBar() {
       const wrap = document.getElementById("pointsChips"); wrap.innerHTML = "";
-      for (const key of ["P1", "P2", "P3", "P4"]) {
-        const chip = document.createElement("div"); chip.className = "pt-chip";
-        const lbl = document.createElement("span"); lbl.textContent = `${key}:`; lbl.style.fontWeight = "700";
-        const inp = document.createElement("input"); inp.type = "number"; inp.value = appState.points[key] ?? 0; inp.disabled = !pointsUnlocked;
+      for (let n = 1; n <= 4; n++) {
+        const key = `P${n}`;
+        const pInfo = appState.players[key];
+        const chip = document.createElement("div");
+        chip.className = `pt-chip ${pInfo.active ? "" : "inactive"}`.trim();
+        const lbl = document.createElement("span");
+        lbl.textContent = `${countryFlag(pInfo.country)} ${pInfo.name}:`;
+        lbl.style.fontWeight = "700";
+        const inp = document.createElement("input");
+        inp.type = "number"; inp.value = appState.points[key] ?? 0; inp.disabled = !pointsUnlocked;
         inp.addEventListener("change", () => { if (!pointsUnlocked) return; appState.points[key] = parseInt(inp.value, 10) || 0; inp.value = appState.points[key]; saveState(); });
         chip.appendChild(lbl); chip.appendChild(inp); wrap.appendChild(chip);
       }
@@ -1278,8 +1692,8 @@
       const blob = new Blob([content], { type: mime }); const url = URL.createObjectURL(blob);
       const a = document.createElement("a"); a.href = url; a.download = filename; a.click(); URL.revokeObjectURL(url);
     }
-    document.getElementById("btnExportJson").addEventListener("click", () => downloadFile("points-export.json", JSON.stringify({ exportedAt: new Date().toISOString(), points: appState.points }, null, 2), "application/json"));
-    document.getElementById("btnExportCsv").addEventListener("click", () => downloadFile("points-export.csv", ["Player,Points", ...Object.entries(appState.points).map(([k, v]) => `${k},${v}`)].join("\n"), "text/csv"));
+    document.getElementById("btnExportJson").addEventListener("click", () => downloadFile("points-export.json", JSON.stringify({ exportedAt: new Date().toISOString(), players: appState.players, points: appState.points, highScores: appState.highScores }, null, 2), "application/json"));
+    document.getElementById("btnExportCsv").addEventListener("click", () => downloadFile("points-export.csv", ["Player,Name,Country,Active,Points", ...[1,2,3,4].map((n) => `P${n},${appState.players[`P${n}`].name},${appState.players[`P${n}`].country},${appState.players[`P${n}`].active},${appState.points[`P${n}`]}`)].join("\n"), "text/csv"));
 
     let audioCtx = null;
     function playTone(freq = 440, dur = 0.065, vol = 0.08) {
@@ -1303,29 +1717,39 @@
       snake: "screenSnake",
       ttt: "screenTtt",
       flappy: "screenFlappy",
+      reflex: "screenReflex",
+      aim: "screenAim",
     };
 
     function showScreen(name) {
       if (!SCREENS[name]) return;
+      if (activeScreen === "reflex" && name !== "reflex") clearReflexTimer();
       activeScreen = name;
       for (const [key, id] of Object.entries(SCREENS)) {
         document.getElementById(id).classList.toggle("active", key === name);
       }
+      const activeNames = getActivePlayerNums().map((n) => playerLabel(n)).join(" vs ");
       const labels = {
-        hub: "Hub — 6 Playable Games",
-        pong: `Pong (${appState.general.style})`,
-        chess: `Chess (${appState.chess.mode === "BOT" ? "VS Bot" : "VS Human"})`,
-        ludo: `Ludo (${appState.ludo.playerCount}P)`,
-        snake: "Modern Snake",
-        ttt: "Tic-Tac-Toe",
-        flappy: "Flappy Bird",
+        hub: `Hub — ${activeNames}`,
+        pong: `Pong • ${activeNames}`,
+        chess: `Chess • ${activeNames}`,
+        ludo: `Ludo • ${activeNames}`,
+        snake: `Snake • ${activeNames}`,
+        ttt: `Tic-Tac-Toe • ${activeNames}`,
+        flappy: `Flappy • ${activeNames}`,
+        reflex: `Reflex • ${activeNames}`,
+        aim: `Aim • ${activeNames}`,
       };
       document.getElementById("globalStatus").textContent = labels[name];
-      if (name === "chess") renderChess();
-      if (name === "ludo") { renderLudo(); maybeTriggerLudoBot(); }
-      if (name === "snake") initSnake();
-      if (name === "ttt") newTttGame();
-      if (name === "flappy") initFlappy();
+      renderHighScoreBadges();
+      if (name === "pong") newPongSeries();
+      if (name === "chess") newChessSeries();
+      if (name === "ludo") newLudoSeries();
+      if (name === "snake") newSnakeSeries();
+      if (name === "ttt") newTttSeries();
+      if (name === "flappy") newFlappySeries();
+      if (name === "reflex") newReflexSeries();
+      if (name === "aim") newAimSeries();
     }
 
     document.getElementById("btnNavHub").addEventListener("click", () => showScreen("hub"));
@@ -1336,6 +1760,8 @@
     document.getElementById("btnNavSnake").addEventListener("click", () => showScreen("snake"));
     document.getElementById("btnNavTtt").addEventListener("click", () => showScreen("ttt"));
     document.getElementById("btnNavFlappy").addEventListener("click", () => showScreen("flappy"));
+    document.getElementById("btnNavReflex").addEventListener("click", () => showScreen("reflex"));
+    document.getElementById("btnNavAim").addEventListener("click", () => showScreen("aim"));
 
     const settingsModal = document.getElementById("settingsModal");
     const secretBackdrop = document.getElementById("secretBackdrop");
@@ -1384,6 +1810,12 @@
       document.getElementById("cfgFlappyGap").value = appState.flappy.pipeGap; document.getElementById("badgeFlappyGap").textContent = `${appState.flappy.pipeGap}px`;
       document.getElementById("cfgFlappySpeed").value = appState.flappy.speed; document.getElementById("badgeFlappySpeed").textContent = appState.flappy.speed.toFixed(1);
       document.getElementById("cfgFlappyGravity").value = appState.flappy.gravity; document.getElementById("badgeFlappyGravity").textContent = appState.flappy.gravity.toFixed(2);
+
+      document.getElementById("cfgReflexTargets").value = appState.reflex.targetsPerRound; document.getElementById("badgeReflexTargets").textContent = `${appState.reflex.targetsPerRound}`;
+
+      document.getElementById("cfgAimRadius").value = appState.aim.targetRadius; document.getElementById("badgeAimRadius").textContent = `${appState.aim.targetRadius}px`;
+      const sec = Math.round((appState.aim.roundMs || 6000) / 1000);
+      document.getElementById("cfgAimRoundSec").value = sec; document.getElementById("badgeAimRoundSec").textContent = `${sec}s`;
     }
 
     function openSettingsTab(tabName) {
@@ -1408,11 +1840,11 @@
       document.getElementById("pwdOld").value = ""; document.getElementById("pwdNew").value = ""; alert("Password updated!");
     });
     document.getElementById("btnFactoryReset").addEventListener("click", () => {
-      if (!confirm("Reset saved settings, password (back to 0312), and points?")) return;
+      if (!confirm("Reset saved settings, players, high scores, password (back to 0312), and points?")) return;
       localStorage.removeItem(STORAGE_KEY); location.reload();
     });
 
-    document.getElementById("cfgStyle").addEventListener("change", (e) => { appState.general.style = e.target.value; applyThemeAndTouch(); saveState(); });
+    document.getElementById("cfgStyle").addEventListener("change", (e) => { appState.general.style = e.target.value; applyThemeAndTouch(); saveState(); if (activeScreen === "reflex") drawReflex(); });
     document.getElementById("cfgSound").addEventListener("change", (e) => { appState.general.sound = e.target.value === "true"; saveState(); });
     document.getElementById("cfgTouch").addEventListener("change", (e) => { appState.general.touchControls = e.target.value === "true"; applyThemeAndTouch(); saveState(); });
 
@@ -1436,15 +1868,15 @@
     bindRangeCfg("cfgPongPaddleH", "badgePongPaddleH", (v) => `${v}px`, (v) => { appState.pong.paddleHeight = v; });
     bindRangeCfg("cfgPongBotSkill", "badgePongBotSkill", (v) => `${Math.round(v * 100)}%`, (v) => { appState.pong.botSkill = v; });
 
-    document.getElementById("cfgChessMode").addEventListener("change", (e) => { appState.chess.mode = e.target.value; saveState(); newChessGame(); });
+    document.getElementById("cfgChessMode").addEventListener("change", (e) => { appState.chess.mode = e.target.value; saveState(); newChessSeries(); });
     document.getElementById("cfgChessLevel").addEventListener("change", (e) => { appState.chess.botLevel = parseInt(e.target.value, 10); saveState(); });
     document.getElementById("cfgChessAnim").addEventListener("change", (e) => { appState.chess.animateMoves = e.target.value === "true"; saveState(); });
     document.getElementById("cfgChessFlip").addEventListener("change", (e) => { appState.chess.flipBoard = e.target.value === "true"; saveState(); renderChess(); });
     document.getElementById("cfgChessHints").addEventListener("change", (e) => { appState.chess.showHints = e.target.value === "true"; saveState(); renderChess(); });
     document.getElementById("cfgChessLog").addEventListener("change", (e) => { appState.chess.showLog = e.target.value === "true"; saveState(); renderChess(); });
 
-    document.getElementById("cfgLudoPlayers").addEventListener("change", (e) => { appState.ludo.playerCount = parseInt(e.target.value, 10); saveState(); newLudoGame(); });
-    document.getElementById("cfgLudoBots").addEventListener("change", (e) => { appState.ludo.botCount = parseInt(e.target.value, 10); saveState(); newLudoGame(); });
+    document.getElementById("cfgLudoPlayers").addEventListener("change", (e) => { appState.ludo.playerCount = parseInt(e.target.value, 10); saveState(); newLudoSeries(); });
+    document.getElementById("cfgLudoBots").addEventListener("change", (e) => { appState.ludo.botCount = parseInt(e.target.value, 10); saveState(); newLudoSeries(); });
     document.getElementById("cfgLudoBotSmart").addEventListener("change", (e) => { appState.ludo.botSmart = e.target.value; saveState(); });
     document.getElementById("cfgLudoAnim").addEventListener("change", (e) => { appState.ludo.animateDice = e.target.value === "true"; saveState(); });
     document.getElementById("cfgLudoSixExtra").addEventListener("change", (e) => { appState.ludo.sixExtra = e.target.value === "true"; saveState(); });
@@ -1455,17 +1887,23 @@
     bindRangeCfg("cfgSnakeSpeed", "badgeSnakeSpeed", (v) => `${v}ms`, (v) => { appState.snake.stepMs = v; });
     document.getElementById("cfgSnakeWrap").addEventListener("change", (e) => { appState.snake.wrapWalls = e.target.value === "true"; saveState(); });
 
-    document.getElementById("cfgTttMode").addEventListener("change", (e) => { appState.ttt.mode = e.target.value; saveState(); newTttGame(); });
+    document.getElementById("cfgTttMode").addEventListener("change", (e) => { appState.ttt.mode = e.target.value; saveState(); newTttSeries(); });
     document.getElementById("cfgTttLevel").addEventListener("change", (e) => { appState.ttt.botLevel = e.target.value; saveState(); });
 
     bindRangeCfg("cfgFlappyGap", "badgeFlappyGap", (v) => `${v}px`, (v) => { appState.flappy.pipeGap = v; });
     bindRangeCfg("cfgFlappySpeed", "badgeFlappySpeed", (v) => v.toFixed(1), (v) => { appState.flappy.speed = v; });
     bindRangeCfg("cfgFlappyGravity", "badgeFlappyGravity", (v) => v.toFixed(2), (v) => { appState.flappy.gravity = v; });
 
-    // CTRL+K PANEL + PASSWORD CHANGE
+    bindRangeCfg("cfgReflexTargets", "badgeReflexTargets", (v) => `${v}`, (v) => { appState.reflex.targetsPerRound = v; });
+
+    bindRangeCfg("cfgAimRadius", "badgeAimRadius", (v) => `${v}px`, (v) => { appState.aim.targetRadius = v; if (aimGame.target) aimGame.target.r = v; });
+    bindRangeCfg("cfgAimRoundSec", "badgeAimRoundSec", (v) => `${v}s`, (v) => { appState.aim.roundMs = v * 1000; });
+
+    // CTRL+K UPGRADED PANEL
     document.querySelectorAll("#secretBackdrop .tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         const t = btn.dataset.stab;
+        renderPlayerModals();
         document.querySelectorAll("#secretBackdrop .tab-btn").forEach((b) => b.classList.toggle("active", b === btn));
         document.querySelectorAll("#secretBackdrop .tab-pane").forEach((p) => p.classList.toggle("active", p.id === `stab-${t}`));
       });
@@ -1483,23 +1921,24 @@
       const p = parseInt(document.getElementById("secTargetPlayer").value, 10);
       addPlayerPoints(p, 25);
     });
+    document.getElementById("btnSecResetPts").addEventListener("click", () => {
+      appState.points = { P1: 0, P2: 0, P3: 0, P4: 0 }; saveState(); renderPointsBar();
+    });
     document.getElementById("btnSecPongWin").addEventListener("click", () => {
       const p = parseInt(document.getElementById("secTargetPlayer").value, 10) === 2 ? 1 : 0;
       pongScores[p] = appState.pong.winScore;
-      checkPongWin();
+      completePongRound(p === 0 ? 1 : 2);
     });
     document.getElementById("btnSecLudoWin").addEventListener("click", () => {
-      if (!ludoState) return;
-      const cur = ludoState.players[ludoState.turnIdx];
-      ludoState.tokens[cur.id] = [57, 57, 57, 57];
-      ludoState.winner = cur.name;
-      ludoState.msg = `${cur.name} wins Ludo!`;
-      renderLudo();
+      if (!ludoSeries) return;
+      const cur = ludoSeries.players[ludoSeries.turnIdx];
+      completeLudoRound((cur.id % 4) + 1, cur.name);
     });
     document.getElementById("btnSecTttWin").addEventListener("click", () => {
       ttt.board = ["X", "X", "X", null, "O", "O", null, null, null];
       ttt.over = true; ttt.winLine = [0, 1, 2];
       renderTtt();
+      completeTttRound("X");
     });
     document.getElementById("btnSecSavePwd").addEventListener("click", () => {
       const cur = document.getElementById("secPwdCurrent").value;
@@ -1512,7 +1951,7 @@
       alert("Code updated.");
     });
 
-    // PONG ENGINE
+    // PONG ENGINE (4 ROUNDS WITH START PROMPT)
     const pongCanvas = document.getElementById("pongCanvas"), pctx = pongCanvas.getContext("2d");
     const PW = pongCanvas.width, PH = pongCanvas.height;
     const POWERUPS = [{ id: "BIG", label: "BIG", color: "#22c55e" }, { id: "SHRINK", label: "TINY", color: "#f43f5e" }, { id: "MULTI", label: "x2", color: "#38bdf8" }, { id: "FAST", label: "FAST", color: "#facc15" }];
@@ -1526,31 +1965,76 @@
     }
     function normPongBall(b) { const m = Math.hypot(b.vx, b.vy) || 1; b.vx = (b.vx / m) * b.speed; b.vy = (b.vy / m) * b.speed; }
 
+    let pongRound = 1, pongRoundWins = [0, 0], pongAwaitingStart = true, pongSeriesDone = false;
     let pongBalls = [makePongBall()], pongPowerups = [], pongSpawnT = 260, pongBanner = "", pongBannerT = 0;
-    let pongScores = [0, 0], pongSparks = [], pongPaused = false, pongWinner = null, pongTick = 0;
+    let pongScores = [0, 0], pongSparks = [], pongPaused = false, pongTick = 0;
     const heldKeys = {}, touchPads = { p1Up: false, p1Down: false, p2Up: false, p2Down: false };
+
+    function showPongStartPrompt(title, sub, btnText = "Start Round") {
+      pongAwaitingStart = true;
+      document.getElementById("pongOverlayTitle").textContent = title;
+      document.getElementById("pongOverlaySub").textContent = sub;
+      document.getElementById("btnPongResume").textContent = btnText;
+      document.getElementById("pongOverlay").classList.add("active");
+    }
+
+    function startPongRoundBoard() {
+      pongScores = [0, 0]; pongSparks = []; pongPowerups = []; pongSpawnT = 260; pongBanner = ""; pongBannerT = 0;
+      leftPaddle.scaleMult = 1; leftPaddle.effectTimer = 0; rightPaddle.scaleMult = 1; rightPaddle.effectTimer = 0;
+      pongBalls = [makePongBall()];
+      pongPaused = false; pongAwaitingStart = false;
+      document.getElementById("pongOverlay").classList.remove("active");
+      document.getElementById("pongRoundPill").textContent = `Round ${pongRound}/${TOTAL_ROUNDS}`;
+    }
+
+    function newPongSeries() {
+      pongRound = 1; pongRoundWins = [0, 0]; pongSeriesDone = false; pongScores = [0, 0];
+      showPongStartPrompt(`ROUND 1 OF ${TOTAL_ROUNDS}`, `${playerLabel(1)} vs ${playerLabel(2)} — Click Start Round`, "Start Round 1");
+      document.getElementById("pongRoundPill").textContent = `Round 1/${TOTAL_ROUNDS}`;
+    }
+
+    function completePongRound(winnerSide) {
+      const winP = winnerSide === 1 ? getActivePlayerNums()[0] || 1 : getActivePlayerNums()[1] || 2;
+      pongRoundWins[winnerSide - 1]++;
+      addPlayerPoints(winP, 1);
+      recordHighScore("pong", Math.max(pongScores[0], pongScores[1]));
+
+      if (pongRound >= TOTAL_ROUNDS) {
+        pongSeriesDone = true;
+        const champ = pongRoundWins[0] >= pongRoundWins[1] ? playerLabel(getActivePlayerNums()[0] || 1) : playerLabel(getActivePlayerNums()[1] || 2);
+        showPongStartPrompt("4-ROUND SERIES COMPLETE", `${champ} leads round wins (${pongRoundWins[0]} - ${pongRoundWins[1]}). +1 pt awarded each round!`, "Play New 4-Round Series");
+      } else {
+        pongRound += 1;
+        showPongStartPrompt(`ROUND ${pongRound} OF ${TOTAL_ROUNDS}`, `${playerLabel(winP)} won Round ${pongRound - 1} (+1 pt). Ready for Round ${pongRound}?`, `Start Round ${pongRound}`);
+      }
+    }
 
     window.addEventListener("keydown", (e) => {
       if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        e.stopPropagation();
+        e.preventDefault(); e.stopPropagation();
         const entered = prompt("Enter code:");
-        if (entered === appState.secretCode) secretBackdrop.classList.add("open");
+        if (entered === appState.secretCode) { renderPlayerModals(); secretBackdrop.classList.add("open"); }
         return;
       }
       const k = e.key.toLowerCase();
       heldKeys[k] = true;
-      if (settingsModal.classList.contains("open") || secretBackdrop.classList.contains("open")) return;
-      if (activeScreen === "pong" && e.key === " ") { e.preventDefault(); if (pongWinner) resetPong(); else togglePongPause(); }
+      if (settingsModal.classList.contains("open") || secretBackdrop.classList.contains("open") || playerModal.classList.contains("open")) return;
+      if (activeScreen === "pong" && e.key === " ") {
+        e.preventDefault();
+        if (pongAwaitingStart) { if (pongSeriesDone) newPongSeries(); else startPongRoundBoard(); }
+        else togglePongPause();
+      }
       if (activeScreen === "snake") {
         if ((k === "w" || k === "arrowup") && snake.dir.y !== 1) snake.nextDir = { x: 0, y: -1 };
         else if ((k === "s" || k === "arrowdown") && snake.dir.y !== -1) snake.nextDir = { x: 0, y: 1 };
         else if ((k === "a" || k === "arrowleft") && snake.dir.x !== 1) snake.nextDir = { x: -1, y: 0 };
         else if ((k === "d" || k === "arrowright") && snake.dir.x !== -1) snake.nextDir = { x: 1, y: 0 };
-        else if (e.key === " " && snake.over) initSnake();
       }
       if (activeScreen === "flappy") {
         if (k === " " || k === "arrowup" || k === "w") { e.preventDefault(); flapBird(); }
+      }
+      if (activeScreen === "reflex") {
+        if (k === " " || k === "arrowup" || k === "w") { e.preventDefault(); handleReflexAction(); }
       }
     }, true);
     window.addEventListener("keyup", (e) => { heldKeys[e.key.toLowerCase()] = false; });
@@ -1586,9 +2070,7 @@
           predY = ((predY - 16) % (2 * span) + 2 * span) % (2 * span);
           if (predY > span) predY = 2 * span - predY;
           aimY = 16 + predY;
-        } else {
-          aimY = target.y;
-        }
+        } else aimY = target.y;
       }
       const dest = aimY - p.h / 2;
       const step = appState.pong.paddleSpeed * appState.pong.botSkill;
@@ -1603,20 +2085,13 @@
       else if (pt.id === "FAST") { b.speed = Math.min(appState.pong.maxSpeed, b.speed * 1.35); normPongBall(b); pongBanner = `${tag}: TURBO!`; }
       pongBannerT = 110; addPongSparks(b.x, b.y, pt.color, 18); playTone(760, 0.12, 0.1);
     }
-    function checkPongWin() {
-      if (pongScores[0] >= appState.pong.winScore || pongScores[1] >= appState.pong.winScore) {
-        pongWinner = pongScores[0] >= appState.pong.winScore ? "PLAYER 1 WINS!" : "PLAYER 2 WINS!";
-        document.getElementById("pongOverlayTitle").textContent = pongWinner; document.getElementById("pongOverlaySub").textContent = "Click Play Again or press Space";
-        document.getElementById("pongOverlay").classList.add("active"); return true;
-      }
-      return false;
-    }
+
     function updatePong() {
       pongTick++;
       for (const p of [leftPaddle, rightPaddle]) { if (p.effectTimer > 0 && --p.effectTimer === 0) p.scaleMult = 1; p.h = Math.round(appState.pong.paddleHeight * p.scaleMult); movePongPad(p, 0); }
       for (let i = pongSparks.length - 1; i >= 0; i--) { const sp = pongSparks[i]; sp.x += sp.vx; sp.y += sp.vy; sp.vx *= 0.94; sp.vy *= 0.94; if (--sp.life <= 0) pongSparks.splice(i, 1); }
       if (pongBannerT > 0) pongBannerT--;
-      if (activeScreen !== "pong" || pongPaused || pongWinner || settingsModal.classList.contains("open") || secretBackdrop.classList.contains("open")) return;
+      if (activeScreen !== "pong" || pongPaused || pongAwaitingStart || settingsModal.classList.contains("open") || secretBackdrop.classList.contains("open")) return;
       if (appState.pong.powerups && --pongSpawnT <= 0 && pongPowerups.length < 2) { pongPowerups.push({ x: PW / 2 + (Math.random() * 240 - 120), y: 75 + Math.random() * (PH - 150), r: 18, type: POWERUPS[(Math.random() * POWERUPS.length) | 0], pulse: 0 }); pongSpawnT = 340 + ((Math.random() * 140) | 0); } else if (!appState.pong.powerups) pongPowerups = [];
       for (const it of pongPowerups) it.pulse += 0.1;
       if (appState.pong.p1Mode === "HUMAN") { if (heldKeys["w"] || touchPads.p1Up) movePongPad(leftPaddle, -appState.pong.paddleSpeed); if (heldKeys["s"] || touchPads.p1Down) movePongPad(leftPaddle, appState.pong.paddleSpeed); } else runPongBot(leftPaddle, true);
@@ -1641,10 +2116,18 @@
           addPongSparks(b.x, b.y, hitL ? th.p1 : th.p2, 14); playTone(580, 0.065, 0.08);
         }
         for (let idx = pongPowerups.length - 1; idx >= 0; idx--) { const it = pongPowerups[idx]; if (Math.hypot(b.x - it.x, b.y - it.y) <= b.r + it.r) { pongPowerups.splice(idx, 1); hitPongPowerup(it.type, b); } }
-        if (b.x + b.r < 0) { pongScores[1]++; addPlayerPoints(2, 1); playTone(210, 0.18, 0.09); if (checkPongWin()) return; if (pongBalls.length > 1) pongBalls.splice(i, 1); else pongBalls[0] = makePongBall(1); }
-        else if (b.x - b.r > PW) { pongScores[0]++; addPlayerPoints(1, 1); playTone(210, 0.18, 0.09); if (checkPongWin()) return; if (pongBalls.length > 1) pongBalls.splice(i, 1); else pongBalls[0] = makePongBall(-1); }
+        if (b.x + b.r < 0) {
+          pongScores[1]++; playTone(210, 0.18, 0.09);
+          if (pongScores[1] >= appState.pong.winScore) { completePongRound(2); return; }
+          if (pongBalls.length > 1) pongBalls.splice(i, 1); else pongBalls[0] = makePongBall(1);
+        } else if (b.x - b.r > PW) {
+          pongScores[0]++; playTone(210, 0.18, 0.09);
+          if (pongScores[0] >= appState.pong.winScore) { completePongRound(1); return; }
+          if (pongBalls.length > 1) pongBalls.splice(i, 1); else pongBalls[0] = makePongBall(-1);
+        }
       }
     }
+
     function drawPong() {
       const t = THEMES[appState.general.style] || THEMES.GNOME;
       pctx.fillStyle = t.bg; pctx.fillRect(0, 0, PW, PH);
@@ -1661,12 +2144,12 @@
       pctx.fillStyle = t.p1; pctx.beginPath(); pctx.roundRect(leftPaddle.x, leftPaddle.y, leftPaddle.w, leftPaddle.h, 6); pctx.fill();
       pctx.fillStyle = t.p2; pctx.beginPath(); pctx.roundRect(rightPaddle.x, rightPaddle.y, rightPaddle.w, rightPaddle.h, 6); pctx.fill();
     }
-    function togglePongPause() { if (pongWinner) return; pongPaused = !pongPaused; if (pongPaused) { document.getElementById("pongOverlayTitle").textContent = "PAUSED"; document.getElementById("pongOverlaySub").textContent = "Press Space or click Resume"; document.getElementById("pongOverlay").classList.add("active"); } else document.getElementById("pongOverlay").classList.remove("active"); }
-    function resetPong() { pongScores = [0, 0]; pongWinner = null; pongPaused = false; pongSparks = []; pongPowerups = []; pongSpawnT = 260; pongBanner = ""; pongBannerT = 0; leftPaddle.scaleMult = 1; leftPaddle.effectTimer = 0; rightPaddle.scaleMult = 1; rightPaddle.effectTimer = 0; document.getElementById("pongOverlay").classList.remove("active"); pongBalls = [makePongBall()]; }
-    document.getElementById("btnPongPause").addEventListener("click", togglePongPause); document.getElementById("btnPongReset").addEventListener("click", resetPong);
-    document.getElementById("btnPongResume").addEventListener("click", () => { if (pongWinner) resetPong(); else { pongPaused = false; document.getElementById("pongOverlay").classList.remove("active"); } });
+    function togglePongPause() { if (pongAwaitingStart) return; pongPaused = !pongPaused; if (pongPaused) { document.getElementById("pongOverlayTitle").textContent = "PAUSED"; document.getElementById("pongOverlaySub").textContent = "Press Space or click Resume"; document.getElementById("btnPongResume").textContent = "Resume"; document.getElementById("pongOverlay").classList.add("active"); } else document.getElementById("pongOverlay").classList.remove("active"); }
+    document.getElementById("btnPongPause").addEventListener("click", togglePongPause);
+    document.getElementById("btnPongReset").addEventListener("click", newPongSeries);
+    document.getElementById("btnPongResume").addEventListener("click", () => { if (pongAwaitingStart) { if (pongSeriesDone) newPongSeries(); else startPongRoundBoard(); } else togglePongPause(); });
 
-    // LUDO ENGINE
+    // LUDO ENGINE (4 ROUNDS WITH START PROMPT)
     const LUDO_TRACK = [
       [6,1],[6,2],[6,3],[6,4],[6,5],[5,6],[4,6],[3,6],[2,6],[1,6],[0,6],[0,7],[0,8],
       [1,8],[2,8],[3,8],[4,8],[5,8],[6,9],[6,10],[6,11],[6,12],[6,13],[6,14],[7,14],[8,14],
@@ -1680,15 +2163,48 @@
       { id: 3, name: "Blue", color: "#2b6fd6", startIdx: 39, homeCells: [[10,1],[10,4],[13,1],[13,4]], stretch: [[13,7],[12,7],[11,7],[10,7],[9,7],[8,7]] },
     ];
     const SAFE_TRACK = new Set([0, 8, 13, 21, 26, 34, 39, 47]);
-    let ludoState = null;
+    let ludoState = null, ludoSeries = { round: 1, awaitingStart: true, done: false, players: [], turnIdx: 0 };
 
-    function newLudoGame() {
+    function buildLudoPlayers() {
       const cnt = appState.ludo.playerCount, bots = Math.min(cnt, appState.ludo.botCount);
       const ids = cnt === 2 ? [0, 2] : [0, 1, 2, 3];
-      const players = ids.map((id, i) => ({ ...LUDO_PLAYERS[id], isBot: i >= ids.length - bots }));
+      return ids.map((id, i) => ({ ...LUDO_PLAYERS[id], isBot: i >= ids.length - bots }));
+    }
+
+    function showLudoRoundPrompt(title, sub, btnText) {
+      ludoSeries.awaitingStart = true;
+      document.getElementById("ludoRoundTitle").textContent = title;
+      document.getElementById("ludoRoundSub").textContent = sub;
+      document.getElementById("btnLudoStartRound").textContent = btnText;
+      document.getElementById("ludoRoundModal").classList.add("active");
+    }
+
+    function startLudoRoundBoard() {
+      const players = buildLudoPlayers();
       const tokens = {}; for (const pl of players) tokens[pl.id] = [-1, -1, -1, -1];
       ludoState = { players, turnIdx: 0, dice: null, rolled: false, rolling: false, hopping: null, tokens, winner: null, msg: "Roll the dice to begin." };
-      document.getElementById("ludoDiceFace").textContent = "🎲"; renderLudo(); maybeTriggerLudoBot();
+      ludoSeries.awaitingStart = false;
+      document.getElementById("ludoRoundModal").classList.remove("active");
+      document.getElementById("ludoDiceFace").textContent = "🎲";
+      document.getElementById("ludoRoundPill").textContent = `Round ${ludoSeries.round}/${TOTAL_ROUNDS}`;
+      renderLudo(); maybeTriggerLudoBot();
+    }
+
+    function newLudoSeries() {
+      ludoSeries = { round: 1, awaitingStart: true, done: false };
+      document.getElementById("ludoRoundPill").textContent = `Round 1/${TOTAL_ROUNDS}`;
+      showLudoRoundPrompt(`ROUND 1 OF ${TOTAL_ROUNDS}`, "4-round Ludo series — Click Start Round", "Start Round 1");
+    }
+
+    function completeLudoRound(pSlotNum, colorName) {
+      addPlayerPoints(pSlotNum, 1);
+      if (ludoSeries.round >= TOTAL_ROUNDS) {
+        ludoSeries.done = true;
+        showLudoRoundPrompt("4-ROUND LUDO COMPLETE", `${colorName} took Round ${ludoSeries.round} (+1 pt). Series complete!`, "Play New 4-Round Series");
+      } else {
+        ludoSeries.round += 1;
+        showLudoRoundPrompt(`ROUND ${ludoSeries.round} OF ${TOTAL_ROUNDS}`, `${colorName} won Round ${ludoSeries.round - 1} (+1 pt). Start Round ${ludoSeries.round}?`, `Start Round ${ludoSeries.round}`);
+      }
     }
 
     function ludoCoord(pl, step, tIdx) {
@@ -1711,8 +2227,7 @@
       if (appState.ludo.botSmart !== "smart") return mov[(Math.random() * mov.length) | 0];
       let bestIdx = mov[0], bestScore = -Infinity;
       for (const tIdx of mov) {
-        const prev = ludoState.tokens[cur.id][tIdx];
-        const next = prev === -1 ? 0 : Math.min(57, prev + d);
+        const prev = ludoState.tokens[cur.id][tIdx], next = prev === -1 ? 0 : Math.min(57, prev + d);
         let sc = next - prev;
         if (prev === -1 && d === 6) sc += 25;
         if (next === 57) sc += 40;
@@ -1740,7 +2255,7 @@
     }
 
     function rollLudoDice() {
-      if (!ludoState || ludoState.winner || ludoState.rolled || ludoState.rolling || ludoState.hopping) return;
+      if (ludoSeries.awaitingStart || !ludoState || ludoState.winner || ludoState.rolled || ludoState.rolling || ludoState.hopping) return;
       const finalRoll = 1 + ((Math.random() * 6) | 0), diceEl = document.getElementById("ludoDiceFace");
       if (!appState.ludo.animateDice) { finishLudoRoll(finalRoll); return; }
       ludoState.rolling = true; document.getElementById("btnRollDice").disabled = true; diceEl.classList.add("rolling");
@@ -1766,20 +2281,19 @@
         }
       }
       if (ludoState.tokens[cur.id].every((s) => s === 57)) {
-        ludoState.winner = cur.name; ludoState.msg = `${cur.name} wins Ludo! (+2 pts)`;
-        addPlayerPoints((cur.id % 4) + 1, 2); renderLudo(); return;
+        ludoState.winner = cur.name;
+        completeLudoRound((cur.id % 4) + 1, cur.name);
+        return;
       }
       advanceLudo((appState.ludo.sixExtra && ludoState.dice === 6) || (appState.ludo.captureBonus && capturedAny));
     }
 
     function moveLudo(tIdx) {
-      if (!ludoState || ludoState.winner || !ludoState.rolled || ludoState.rolling || ludoState.hopping) return;
+      if (ludoSeries.awaitingStart || !ludoState || ludoState.winner || !ludoState.rolled || ludoState.rolling || ludoState.hopping) return;
       const cur = ludoState.players[ludoState.turnIdx], mov = movableLudo(cur.id, ludoState.dice);
       if (!mov.includes(tIdx)) return;
-
       const prev = ludoState.tokens[cur.id][tIdx], target = Math.min(57, prev === -1 ? 0 : prev + ludoState.dice);
       if (!appState.ludo.animateDice || prev === -1) { completeLudoMove(cur, tIdx, target); return; }
-
       ludoState.hopping = { plId: cur.id, tIdx };
       let stepNow = prev;
       const hopIv = setInterval(() => {
@@ -1798,13 +2312,17 @@
     }
 
     function maybeTriggerLudoBot() {
-      if (activeScreen !== "ludo" || !ludoState || ludoState.winner || settingsModal.classList.contains("open") || secretBackdrop.classList.contains("open")) return;
+      if (activeScreen !== "ludo" || ludoSeries.awaitingStart || !ludoState || ludoState.winner || settingsModal.classList.contains("open") || secretBackdrop.classList.contains("open")) return;
       const cur = ludoState.players[ludoState.turnIdx];
       if (cur && cur.isBot && !ludoState.rolled && !ludoState.rolling && !ludoState.hopping) setTimeout(rollLudoDice, 460);
     }
 
     function renderLudo() {
-      if (!ludoState) newLudoGame();
+      if (!ludoState) {
+        const players = buildLudoPlayers();
+        const tokens = {}; for (const pl of players) tokens[pl.id] = [-1, -1, -1, -1];
+        ludoState = { players, turnIdx: 0, dice: null, rolled: false, rolling: false, hopping: null, tokens, winner: null, msg: "Press Start Round to begin." };
+      }
       const boardEl = document.getElementById("ludoBoard"); boardEl.innerHTML = "";
       const cmap = Array.from({ length: 15 }, () => Array(15).fill(""));
       for (let r = 0; r < 6; r++) for (let c = 0; c < 6; c++) cmap[r][c] = "home-yard";
@@ -1817,7 +2335,7 @@
       const safeCoords = new Set();
       if (appState.ludo.showSafe) for (const idx of SAFE_TRACK) { const [sr, sc] = LUDO_TRACK[idx]; safeCoords.add(`${sr},${sc}`); }
       const cur = ludoState.players[ludoState.turnIdx];
-      const movSet = new Set(cur && !cur.isBot && ludoState.rolled && !ludoState.hopping ? movableLudo(cur.id, ludoState.dice) : []);
+      const movSet = new Set(!ludoSeries.awaitingStart && cur && !cur.isBot && ludoState.rolled && !ludoState.hopping ? movableLudo(cur.id, ludoState.dice) : []);
       const cellTok = {};
       for (const pl of ludoState.players) {
         (ludoState.tokens[pl.id] || []).forEach((st, idx) => {
@@ -1840,13 +2358,14 @@
       }
       document.getElementById("ludoTurnInfo").textContent = ludoState.winner ? `Winner: ${ludoState.winner}` : `${cur.name}'s Turn ${cur.isBot ? "(Bot)" : "(Human)"}`;
       document.getElementById("ludoMsg").textContent = ludoState.msg;
-      document.getElementById("btnRollDice").disabled = Boolean(ludoState.winner || ludoState.rolled || ludoState.rolling || ludoState.hopping || cur.isBot);
+      document.getElementById("btnRollDice").disabled = Boolean(ludoSeries.awaitingStart || ludoState.winner || ludoState.rolled || ludoState.rolling || ludoState.hopping || cur.isBot);
     }
 
     document.getElementById("btnRollDice").addEventListener("click", rollLudoDice);
-    document.getElementById("btnLudoNew").addEventListener("click", newLudoGame);
+    document.getElementById("btnLudoNew").addEventListener("click", newLudoSeries);
+    document.getElementById("btnLudoStartRound").addEventListener("click", () => { if (ludoSeries.done) newLudoSeries(); else startLudoRoundBoard(); });
 
-    // CHESS ENGINE WITH SVG PIECES, ANIMATION & SMARTER BOT
+    // CHESS ENGINE (4 ROUNDS WITH START PROMPT)
     function pieceSvg(code) {
       if (!code) return "";
       const isW = code[0] === "w", t = code[1];
@@ -1868,7 +2387,13 @@
       for (let c = 0; c < 8; c++) { b[0][c] = "b" + back[c]; b[1][c] = "bP"; b[6][c] = "wP"; b[7][c] = "w" + back[c]; }
       return b;
     }
-    let chess = { board: makeChessBoard(), turn: "w", selected: null, legal: [], history: [], log: [], capW: [], capB: [], over: null, lastMove: null, animating: false };
+    function makeChessState() {
+      return {
+        board: makeChessBoard(), turn: "w", selected: null, legal: [], history: [], log: [], capW: [], capB: [],
+        over: null, lastMove: null, animating: false, castling: { wK: true, wQ: true, bK: true, bQ: true }, epTarget: null, pendingPromo: null,
+      };
+    }
+    let chess = makeChessState(), chessSeries = { round: 1, awaitingStart: true, done: false };
     const cloneB = (b) => b.map((r) => r.slice()), inside = (r, c) => r >= 0 && r < 8 && c >= 0 && c < 8;
     function kingSq(b, col) { for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (b[r][c] === col + "K") return [r, c]; return null; }
     function sqAttacked(b, tr, tc, by) {
@@ -1881,93 +2406,196 @@
       return false;
     }
     const inCheck = (b, col) => { const k = kingSq(b, col); return k ? sqAttacked(b, k[0], k[1], col === "w" ? "b" : "w") : false; };
+
     function pseudoSq(b, r, c) {
       const p = b[r][c]; if (!p) return [];
       const col = p[0], typ = p[1], foe = col === "w" ? "b" : "w", out = [];
-      if (typ === "P") { const d = col === "w" ? -1 : 1, sr = col === "w" ? 6 : 1; if (inside(r + d, c) && !b[r + d][c]) { out.push([r + d, c]); if (r === sr && !b[r + 2 * d][c]) out.push([r + 2 * d, c]); } for (const dc of [-1, 1]) if (inside(r + d, c + dc) && b[r + d][c + dc] && b[r + d][c + dc][0] === foe) out.push([r + d, c + dc]); }
-      else if (typ === "N") { for (const [dr, dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) if (inside(r+dr, c+dc) && (!b[r+dr][c+dc] || b[r+dr][c+dc][0] !== col)) out.push([r+dr, c+dc]); }
-      else if (typ === "K") { for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) if ((dr||dc) && inside(r+dr, c+dc) && (!b[r+dr][c+dc] || b[r+dr][c+dc][0] !== col)) out.push([r+dr, c+dc]); }
-      else { const dirs = []; if (typ === "R" || typ === "Q") dirs.push([-1,0],[1,0],[0,-1],[0,1]); if (typ === "B" || typ === "Q") dirs.push([-1,-1],[-1,1],[1,-1],[1,1]); for (const [dr, dc] of dirs) { let nr = r + dr, nc = c + dc; while (inside(nr, nc)) { if (!b[nr][nc]) out.push([nr, nc]); else { if (b[nr][nc][0] === foe) out.push([nr, nc]); break; } nr += dr; nc += dc; } } }
+      if (typ === "P") {
+        const d = col === "w" ? -1 : 1, sr = col === "w" ? 6 : 1;
+        if (inside(r + d, c) && !b[r + d][c]) {
+          out.push([r + d, c]);
+          if (r === sr && !b[r + 2 * d][c]) out.push([r + 2 * d, c]);
+        }
+        for (const dc of [-1, 1]) {
+          if (inside(r + d, c + dc) && b[r + d][c + dc] && b[r + d][c + dc][0] === foe) out.push([r + d, c + dc]);
+          if (chess.epTarget && chess.epTarget[0] === r + d && chess.epTarget[1] === c + dc && b[r][c + dc] === foe + "P") out.push([r + d, c + dc]);
+        }
+      } else if (typ === "N") {
+        for (const [dr, dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) if (inside(r+dr, c+dc) && (!b[r+dr][c+dc] || b[r+dr][c+dc][0] !== col)) out.push([r+dr, c+dc]);
+      } else if (typ === "K") {
+        for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) if ((dr||dc) && inside(r+dr, c+dc) && (!b[r+dr][c+dc] || b[r+dr][c+dc][0] !== col)) out.push([r+dr, c+dc]);
+        const homeRow = col === "w" ? 7 : 0;
+        if (r === homeRow && c === 4 && !inCheck(b, col)) {
+          if (chess.castling[col + "K"] && !b[homeRow][5] && !b[homeRow][6] && b[homeRow][7] === col + "R" && !sqAttacked(b, homeRow, 5, foe) && !sqAttacked(b, homeRow, 6, foe)) out.push([homeRow, 6]);
+          if (chess.castling[col + "Q"] && !b[homeRow][1] && !b[homeRow][2] && !b[homeRow][3] && b[homeRow][0] === col + "R" && !sqAttacked(b, homeRow, 2, foe) && !sqAttacked(b, homeRow, 3, foe)) out.push([homeRow, 2]);
+        }
+      } else {
+        const dirs = [];
+        if (typ === "R" || typ === "Q") dirs.push([-1,0],[1,0],[0,-1],[0,1]);
+        if (typ === "B" || typ === "Q") dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);
+        for (const [dr, dc] of dirs) {
+          let nr = r + dr, nc = c + dc;
+          while (inside(nr, nc)) {
+            if (!b[nr][nc]) out.push([nr, nc]);
+            else { if (b[nr][nc][0] === foe) out.push([nr, nc]); break; }
+            nr += dr; nc += dc;
+          }
+        }
+      }
       return out;
     }
-    function legalSq(b, r, c) { const p = b[r][c]; if (!p) return []; return pseudoSq(b, r, c).filter(([tr, tc]) => { const nb = cloneB(b); nb[tr][tc] = nb[r][c]; nb[r][c] = null; return !inCheck(nb, p[0]); }); }
+
+    function legalSq(b, r, c) {
+      const p = b[r][c]; if (!p) return [];
+      return pseudoSq(b, r, c).filter(([tr, tc]) => {
+        const nb = cloneB(b);
+        const isEp = p[1] === "P" && tc !== c && !nb[tr][tc];
+        if (isEp) nb[r][tc] = null;
+        nb[tr][tc] = nb[r][c]; nb[r][c] = null;
+        return !inCheck(nb, p[0]);
+      });
+    }
+
     function allLegal(b, col) { const res = []; for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (b[r][c] && b[r][c][0] === col) for (const [tr, tc] of legalSq(b, r, c)) res.push({ fr: r, fc: c, tr, tc }); return res; }
     function evalChessBoard(b) {
       let sc = 0;
       for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
-        const p = b[r][c];
-        if (!p) continue;
+        const p = b[r][c]; if (!p) continue;
         const center = (r >= 2 && r <= 5 && c >= 2 && c <= 5) ? 14 : 0;
-        const base = (PVAL[p[1]] || 0) + center;
-        sc += (p[0] === "b" ? 1 : -1) * base;
+        sc += (p[0] === "b" ? 1 : -1) * ((PVAL[p[1]] || 0) + center);
       }
       return sc;
     }
 
     function gridPosForBoard(r, c) {
-      const vr = appState.chess.flipBoard ? 7 - r : r;
-      const vc = appState.chess.flipBoard ? 7 - c : c;
+      const vr = appState.chess.flipBoard ? 7 - r : r, vc = appState.chess.flipBoard ? 7 - c : c;
       return { xPct: vc * 100, yPct: vr * 100 };
     }
 
     function animateChessSlide(pieceCode, fr, fc, tr, tc, onDone) {
-      const layer = document.getElementById("chessAnimLayer");
-      const from = gridPosForBoard(fr, fc), to = gridPosForBoard(tr, tc);
-      const flyer = document.createElement("div");
-      flyer.className = "chess-flying-piece";
-      flyer.innerHTML = pieceSvg(pieceCode);
-      flyer.style.transform = `translate(${from.xPct}%, ${from.yPct}%)`;
-      layer.appendChild(flyer);
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          flyer.style.transform = `translate(${to.xPct}%, ${to.yPct}%)`;
-        });
-      });
-      setTimeout(() => {
-        flyer.remove();
-        onDone();
-      }, 210);
+      const layer = document.getElementById("chessAnimLayer"), from = gridPosForBoard(fr, fc), to = gridPosForBoard(tr, tc);
+      const flyer = document.createElement("div"); flyer.className = "chess-flying-piece"; flyer.innerHTML = pieceSvg(pieceCode);
+      flyer.style.transform = `translate(${from.xPct}%, ${from.yPct}%)`; layer.appendChild(flyer);
+      requestAnimationFrame(() => requestAnimationFrame(() => { flyer.style.transform = `translate(${to.xPct}%, ${to.yPct}%)`; }));
+      setTimeout(() => { flyer.remove(); onDone(); }, 210);
+    }
+
+    function showChessRoundPrompt(title, sub, btnText) {
+      chessSeries.awaitingStart = true;
+      document.getElementById("chessRoundTitle").textContent = title;
+      document.getElementById("chessRoundSub").textContent = sub;
+      document.getElementById("btnChessStartRound").textContent = btnText;
+      document.getElementById("chessRoundModal").classList.add("active");
+    }
+
+    function startChessRoundBoard() {
+      document.getElementById("chessAnimLayer").innerHTML = "";
+      document.getElementById("promoModal").classList.remove("active");
+      document.getElementById("chessRoundModal").classList.remove("active");
+      chess = makeChessState();
+      chessSeries.awaitingStart = false;
+      document.getElementById("chessRoundPill").textContent = `Round ${chessSeries.round}/${TOTAL_ROUNDS}`;
+      renderChess();
+    }
+
+    function newChessSeries() {
+      chessSeries = { round: 1, awaitingStart: true, done: false };
+      document.getElementById("chessRoundPill").textContent = `Round 1/${TOTAL_ROUNDS}`;
+      showChessRoundPrompt(`ROUND 1 OF ${TOTAL_ROUNDS}`, `${playerLabel(1)} vs ${playerLabel(2)} — Click Start Round`, "Start Round 1");
+      renderChess();
+    }
+
+    function finalizeChessTurn(fr, fc, tr, tc, promoPiece, capPiece, isCastle, isEnPassant) {
+      const mv = chess.board[fr][fc], col = mv[0];
+      if (isEnPassant) {
+        const capturedPawn = chess.board[fr][tc];
+        if (capturedPawn) { if (col === "w") chess.capW.push(capturedPawn); else chess.capB.push(capturedPawn); }
+        chess.board[fr][tc] = null;
+      } else if (capPiece) {
+        if (col === "w") chess.capW.push(capPiece); else chess.capB.push(capPiece);
+      }
+      chess.board[tr][tc] = promoPiece ? col + promoPiece : mv;
+      chess.board[fr][fc] = null;
+      if (isCastle) {
+        if (tc === 6) { chess.board[tr][5] = chess.board[tr][7]; chess.board[tr][7] = null; }
+        else if (tc === 2) { chess.board[tr][3] = chess.board[tr][0]; chess.board[tr][0] = null; }
+      }
+      if (mv === "wK") { chess.castling.wK = false; chess.castling.wQ = false; }
+      if (mv === "bK") { chess.castling.bK = false; chess.castling.bQ = false; }
+      if ((fr === 7 && fc === 7) || (tr === 7 && tc === 7)) chess.castling.wK = false;
+      if ((fr === 7 && fc === 0) || (tr === 7 && tc === 0)) chess.castling.wQ = false;
+      if ((fr === 0 && fc === 7) || (tr === 0 && tc === 7)) chess.castling.bK = false;
+      if ((fr === 0 && fc === 0) || (tr === 0 && tc === 0)) chess.castling.bQ = false;
+      if (mv[1] === "P" && Math.abs(tr - fr) === 2) chess.epTarget = [(fr + tr) / 2, fc]; else chess.epTarget = null;
+
+      chess.lastMove = { fr, fc, tr, tc };
+      const files = "abcdefgh", promoSuffix = promoPiece ? `=${promoPiece}` : "";
+      const moveLabel = isCastle ? (tc === 6 ? "O-O" : "O-O-O") : `${files[fc]}${8 - fr}→${files[tc]}${8 - tr}`;
+      chess.log.push(`${mv} ${moveLabel}${capPiece || isEnPassant ? "x" : ""}${promoSuffix}`);
+      chess.turn = col === "w" ? "b" : "w";
+      chess.selected = null; chess.legal = []; chess.animating = false; chess.pendingPromo = null;
+
+      playTone(capPiece || isEnPassant ? 520 : 390, 0.055, 0.06);
+      if (allLegal(chess.board, chess.turn).length === 0) {
+        if (inCheck(chess.board, chess.turn)) {
+          const winnerSide = chess.turn === "w" ? "b" : "w";
+          const winP = winnerSide === "w" ? (getActivePlayerNums()[0] || 1) : (getActivePlayerNums()[1] || 2);
+          chess.over = `Checkmate! ${playerLabel(winP)} wins Round ${chessSeries.round}!`;
+          addPlayerPoints(winP, 1);
+          renderChess();
+          if (chessSeries.round >= TOTAL_ROUNDS) {
+            chessSeries.done = true;
+            showChessRoundPrompt("4-ROUND CHESS COMPLETE", `${playerLabel(winP)} took Round ${chessSeries.round} (+1 pt).`, "Play New 4-Round Series");
+          } else {
+            chessSeries.round += 1;
+            showChessRoundPrompt(`ROUND ${chessSeries.round} OF ${TOTAL_ROUNDS}`, `${playerLabel(winP)} won Round ${chessSeries.round - 1} (+1 pt). Start Round ${chessSeries.round}?`, `Start Round ${chessSeries.round}`);
+          }
+          return;
+        } else chess.over = "Stalemate! Draw.";
+      }
+      renderChess();
+      if (!chess.over && !chessSeries.awaitingStart && appState.chess.mode === "BOT" && chess.turn === "b") setTimeout(runChessBot, 240);
+    }
+
+    function finishPromotion(pieceType) {
+      const p = chess.pendingPromo;
+      document.getElementById("promoModal").classList.remove("active");
+      if (!p) return;
+      chess.history.push(p.snapshot);
+      finalizeChessTurn(p.fr, p.fc, p.tr, p.tc, pieceType, p.capPiece, false, false);
     }
 
     function commitChessMove(fr, fc, tr, tc, snapshot) {
-      chess.history.push(snapshot);
-      const mv = chess.board[fr][fc], cap = chess.board[tr][tc];
-      let placed = mv; if (mv[1] === "P" && (tr === 0 || tr === 7)) placed = mv[0] + "Q";
-      if (cap) { if (mv[0] === "w") chess.capW.push(cap); else chess.capB.push(cap); }
-      chess.board[tr][tc] = placed; chess.board[fr][fc] = null;
-      chess.lastMove = { fr, fc, tr, tc };
-      const f = "abcdefgh"; chess.log.push(`${mv} ${f[fc]}${8 - fr}→${f[tc]}${8 - tr}${cap ? "x" : ""}`);
-      chess.turn = chess.turn === "w" ? "b" : "w"; chess.selected = null; chess.legal = []; chess.animating = false;
-      playTone(cap ? 520 : 390, 0.055, 0.06);
-      if (allLegal(chess.board, chess.turn).length === 0) {
-        if (inCheck(chess.board, chess.turn)) { chess.over = `Checkmate! ${chess.turn === "w" ? "Black" : "White"} wins!`; addPlayerPoints(chess.turn === "w" ? 2 : 1, 2); }
-        else chess.over = "Stalemate! Draw.";
+      const mv = chess.board[fr][fc], capPiece = chess.board[tr][tc];
+      const isEnPassant = mv && mv[1] === "P" && fc !== tc && !capPiece;
+      const isCastle = mv && mv[1] === "K" && Math.abs(tc - fc) === 2;
+      const isPromoRank = mv && mv[1] === "P" && (tr === 0 || tr === 7);
+      if (isPromoRank) {
+        if (appState.chess.mode === "BOT" && mv[0] === "b") { chess.history.push(snapshot); finalizeChessTurn(fr, fc, tr, tc, "Q", capPiece, false, false); return; }
+        chess.pendingPromo = { fr, fc, tr, tc, capPiece, snapshot }; chess.animating = false;
+        document.getElementById("promoModal").classList.add("active"); return;
       }
-      renderChess();
-      if (!chess.over && appState.chess.mode === "BOT" && chess.turn === "b") setTimeout(runChessBot, 240);
+      chess.history.push(snapshot);
+      finalizeChessTurn(fr, fc, tr, tc, null, capPiece, isCastle, isEnPassant);
     }
 
     function applyChess(fr, fc, tr, tc) {
-      if (chess.animating) return;
-      const snapshot = { board: cloneB(chess.board), turn: chess.turn, log: chess.log.slice(), capW: chess.capW.slice(), capB: chess.capB.slice(), over: chess.over, lastMove: chess.lastMove ? { ...chess.lastMove } : null };
+      if (chessSeries.awaitingStart || chess.animating || chess.pendingPromo) return;
+      const snapshot = {
+        board: cloneB(chess.board), turn: chess.turn, log: chess.log.slice(),
+        capW: chess.capW.slice(), capB: chess.capB.slice(), over: chess.over,
+        lastMove: chess.lastMove ? { ...chess.lastMove } : null,
+        castling: structuredClone(chess.castling), epTarget: chess.epTarget ? [...chess.epTarget] : null,
+      };
       const movingPiece = chess.board[fr][fc];
-      if (!appState.chess.animateMoves || !movingPiece) {
-        commitChessMove(fr, fc, tr, tc, snapshot);
-        return;
-      }
-      chess.animating = true;
-      chess.board[fr][fc] = null;
-      chess.selected = null;
-      chess.legal = [];
-      renderChess();
-      chess.board[fr][fc] = movingPiece;
-      animateChessSlide(movingPiece, fr, fc, tr, tc, () => {
-        commitChessMove(fr, fc, tr, tc, snapshot);
-      });
+      if (!appState.chess.animateMoves || !movingPiece) { commitChessMove(fr, fc, tr, tc, snapshot); return; }
+      chess.animating = true; chess.board[fr][fc] = null; chess.selected = null; chess.legal = [];
+      renderChess(); chess.board[fr][fc] = movingPiece;
+      animateChessSlide(movingPiece, fr, fc, tr, tc, () => commitChessMove(fr, fc, tr, tc, snapshot));
     }
 
     function runChessBot() {
-      if (activeScreen !== "chess" || chess.over || chess.turn !== "b" || chess.animating) return;
+      if (activeScreen !== "chess" || chessSeries.awaitingStart || chess.over || chess.turn !== "b" || chess.animating || chess.pendingPromo) return;
       const mvs = allLegal(chess.board, "b"); if (!mvs.length) return;
       let pick = mvs[(Math.random() * mvs.length) | 0];
       if (appState.chess.botLevel >= 2) {
@@ -2007,7 +2635,7 @@
         if (kSq && kSq[0] === r && kSq[1] === c) sq.classList.add("in-check");
         if (chess.board[r][c]) sq.innerHTML = pieceSvg(chess.board[r][c]);
         sq.addEventListener("click", () => {
-          if (chess.over || chess.animating || (appState.chess.mode === "BOT" && chess.turn !== "w")) return;
+          if (chessSeries.awaitingStart || chess.over || chess.animating || chess.pendingPromo || (appState.chess.mode === "BOT" && chess.turn !== "w")) return;
           if (chess.selected && chess.legal.some(([lr, lc]) => lr === r && lc === c)) { applyChess(chess.selected[0], chess.selected[1], r, c); return; }
           const p = chess.board[r][c];
           if (p && p[0] === chess.turn) { chess.selected = [r, c]; chess.legal = legalSq(chess.board, r, c); } else { chess.selected = null; chess.legal = []; }
@@ -2021,14 +2649,15 @@
       document.getElementById("chessLogBox").style.display = appState.chess.showLog ? "block" : "none";
       document.getElementById("chessLog").innerHTML = chess.log.length ? chess.log.map((m, i) => `${i + 1}. ${m}`).join("<br>") : "No moves yet.";
     }
-    function newChessGame() { document.getElementById("chessAnimLayer").innerHTML = ""; chess = { board: makeChessBoard(), turn: "w", selected: null, legal: [], history: [], log: [], capW: [], capB: [], over: null, lastMove: null, animating: false }; renderChess(); }
-    document.getElementById("btnChessNew").addEventListener("click", newChessGame);
-    document.getElementById("btnChessUndo").addEventListener("click", () => { if (!chess.history.length || chess.animating) return; chess = { ...chess.history.pop(), selected: null, legal: [], animating: false, history: chess.history }; renderChess(); });
+    document.getElementById("btnChessNew").addEventListener("click", newChessSeries);
+    document.getElementById("btnChessStartRound").addEventListener("click", () => { if (chessSeries.done) newChessSeries(); else startChessRoundBoard(); });
+    document.getElementById("btnChessUndo").addEventListener("click", () => { if (!chess.history.length || chess.animating || chessSeries.awaitingStart) return; document.getElementById("promoModal").classList.remove("active"); chess = { ...makeChessState(), ...chess.history.pop(), selected: null, legal: [], animating: false, pendingPromo: null, history: chess.history }; renderChess(); });
 
-    // MODERN SNAKE ENGINE
+    // MODERN SNAKE ENGINE (4 ROUNDS WITH START PROMPT)
     const snakeCanvas = document.getElementById("snakeCanvas"), snctx = snakeCanvas.getContext("2d");
     const CELL = 26, SCOLS = Math.floor(920 / CELL), SROWS = Math.floor(620 / CELL);
     let snake = { segs: [], dir: { x: 1, y: 0 }, nextDir: { x: 1, y: 0 }, food: { x: 15, y: 10 }, score: 0, over: false, lastStep: 0 };
+    let snakeSeries = { round: 1, awaitingStart: true, done: false };
 
     function placeFood() {
       let fx, fy;
@@ -2037,24 +2666,56 @@
       snake.food = { x: fx, y: fy };
     }
 
-    function initSnake() {
+    function showSnakePrompt(title, sub, btnText) {
+      snakeSeries.awaitingStart = true;
+      document.getElementById("snakeOverlayTitle").textContent = title;
+      document.getElementById("snakeOverlaySub").textContent = sub;
+      document.getElementById("btnSnakeRetry").textContent = btnText;
+      document.getElementById("snakeOverlay").classList.add("active");
+    }
+
+    function startSnakeRoundBoard() {
       snake = { segs: [{ x: 10, y: 10 }, { x: 9, y: 10 }, { x: 8, y: 10 }], dir: { x: 1, y: 0 }, nextDir: { x: 1, y: 0 }, food: { x: 18, y: 10 }, score: 0, over: false, lastStep: performance.now() };
       placeFood();
+      snakeSeries.awaitingStart = false;
       document.getElementById("snakeScoreLabel").textContent = "Score: 0";
+      document.getElementById("snakeRoundPill").textContent = `Round ${snakeSeries.round}/${TOTAL_ROUNDS}`;
       document.getElementById("snakeOverlay").classList.remove("active");
     }
 
+    function newSnakeSeries() {
+      snakeSeries = { round: 1, awaitingStart: true, done: false };
+      document.getElementById("snakeRoundPill").textContent = `Round 1/${TOTAL_ROUNDS}`;
+      showSnakePrompt(`ROUND 1 OF ${TOTAL_ROUNDS}`, `${playerLabel(getActivePlayerNums()[0] || 1)} — Click Start Round`, "Start Round 1");
+    }
+
+    function endSnake() {
+      snake.over = true;
+      recordHighScore("snake", snake.score);
+      playTone(180, 0.2, 0.1);
+      const p1 = getActivePlayerNums()[0] || 1;
+      if (snake.score > 0) addPlayerPoints(p1, 1);
+
+      if (snakeSeries.round >= TOTAL_ROUNDS) {
+        snakeSeries.done = true;
+        showSnakePrompt("4-ROUND SNAKE COMPLETE", `Round ${snakeSeries.round} score: ${snake.score} (Best: ${appState.highScores.snake})`, "Play New 4-Round Series");
+      } else {
+        snakeSeries.round += 1;
+        showSnakePrompt(`ROUND ${snakeSeries.round} OF ${TOTAL_ROUNDS}`, `Round ${snakeSeries.round - 1} score: ${snake.score}. Start Round ${snakeSeries.round}?`, `Start Round ${snakeSeries.round}`);
+      }
+    }
+
     function stepSnake(now) {
-      if (activeScreen !== "snake" || snake.over || settingsModal.classList.contains("open") || secretBackdrop.classList.contains("open")) return;
+      if (activeScreen !== "snake" || snakeSeries.awaitingStart || snake.over || settingsModal.classList.contains("open") || secretBackdrop.classList.contains("open")) return;
       if (now - snake.lastStep < appState.snake.stepMs) return;
       snake.lastStep = now;
       snake.dir = { ...snake.nextDir };
       let nx = snake.segs[0].x + snake.dir.x, ny = snake.segs[0].y + snake.dir.y;
       if (appState.snake.wrapWalls) { nx = (nx + SCOLS) % SCOLS; ny = (ny + SROWS) % SROWS; }
-      else if (nx < 0 || nx >= SCOLS || ny < 0 || ny >= SROWS) { snake.over = true; playTone(180, 0.2, 0.1); document.getElementById("snakeOverlay").classList.add("active"); return; }
-      if (snake.segs.some((s) => s.x === nx && s.y === ny)) { snake.over = true; playTone(180, 0.2, 0.1); document.getElementById("snakeOverlay").classList.add("active"); return; }
+      else if (nx < 0 || nx >= SCOLS || ny < 0 || ny >= SROWS) { endSnake(); return; }
+      if (snake.segs.some((s) => s.x === nx && s.y === ny)) { endSnake(); return; }
       snake.segs.unshift({ x: nx, y: ny });
-      if (nx === snake.food.x && ny === snake.food.y) { snake.score++; addPlayerPoints(1, 1); document.getElementById("snakeScoreLabel").textContent = `Score: ${snake.score}`; playTone(660, 0.07, 0.08); placeFood(); }
+      if (nx === snake.food.x && ny === snake.food.y) { snake.score++; recordHighScore("snake", snake.score); document.getElementById("snakeScoreLabel").textContent = `Score: ${snake.score}`; playTone(660, 0.07, 0.08); placeFood(); }
       else snake.segs.pop();
     }
 
@@ -2070,13 +2731,52 @@
         snctx.beginPath(); snctx.roundRect(s.x * CELL + 2, s.y * CELL + 2, CELL - 4, CELL - 4, 7); snctx.fill();
       });
     }
-    document.getElementById("btnSnakeNew").addEventListener("click", initSnake);
-    document.getElementById("btnSnakeRetry").addEventListener("click", initSnake);
+    document.getElementById("btnSnakeNew").addEventListener("click", newSnakeSeries);
+    document.getElementById("btnSnakeRetry").addEventListener("click", () => { if (snakeSeries.done) newSnakeSeries(); else startSnakeRoundBoard(); });
 
-    // TIC-TAC-TOE ENGINE WITH SMART BOT
+    // TIC-TAC-TOE ENGINE (4 ROUNDS WITH START PROMPT)
     let ttt = { board: Array(9).fill(null), turn: "X", over: false, winLine: [] };
+    let tttSeries = { round: 1, awaitingStart: true, done: false };
     const TTT_WINS = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
     function checkTttWin(b) { for (const line of TTT_WINS) { const [a, c, d] = line; if (b[a] && b[a] === b[c] && b[a] === b[d]) return { winner: b[a], line }; } if (b.every(Boolean)) return { winner: "DRAW", line: [] }; return null; }
+
+    function showTttPrompt(title, sub, btnText) {
+      tttSeries.awaitingStart = true;
+      document.getElementById("tttOverlayTitle").textContent = title;
+      document.getElementById("tttOverlaySub").textContent = sub;
+      document.getElementById("btnTttStartRound").textContent = btnText;
+      document.getElementById("tttOverlay").classList.add("active");
+    }
+
+    function startTttRoundBoard() {
+      ttt = { board: Array(9).fill(null), turn: "X", over: false, winLine: [] };
+      tttSeries.awaitingStart = false;
+      document.getElementById("tttOverlay").classList.remove("active");
+      document.getElementById("tttRoundPill").textContent = `Round ${tttSeries.round}/${TOTAL_ROUNDS}`;
+      renderTtt();
+    }
+
+    function newTttSeries() {
+      tttSeries = { round: 1, awaitingStart: true, done: false };
+      document.getElementById("tttRoundPill").textContent = `Round 1/${TOTAL_ROUNDS}`;
+      showTttPrompt(`ROUND 1 OF ${TOTAL_ROUNDS}`, `${playerLabel(1)} (X) vs ${playerLabel(2)} (O) — Click Start Round`, "Start Round 1");
+      renderTtt();
+    }
+
+    function completeTttRound(winnerMark) {
+      const winP = winnerMark === "X" ? (getActivePlayerNums()[0] || 1) : (winnerMark === "O" ? (getActivePlayerNums()[1] || 2) : null);
+      if (winP) addPlayerPoints(winP, 1);
+      const label = winP ? `${playerLabel(winP)} (${winnerMark}) won (+1 pt)` : "Draw round";
+
+      if (tttSeries.round >= TOTAL_ROUNDS) {
+        tttSeries.done = true;
+        showTttPrompt("4-ROUND TTT COMPLETE", `${label}. Series finished!`, "Play New 4-Round Series");
+      } else {
+        tttSeries.round += 1;
+        showTttPrompt(`ROUND ${tttSeries.round} OF ${TOTAL_ROUNDS}`, `${label}. Start Round ${tttSeries.round}?`, `Start Round ${tttSeries.round}`);
+      }
+    }
+
     function pickTttBotMove(b) {
       const empty = b.map((v, i) => (v ? -1 : i)).filter((i) => i >= 0);
       if (!empty.length) return -1;
@@ -2089,16 +2789,18 @@
       }
       return empty[(Math.random() * empty.length) | 0];
     }
+
     function playTttMove(idx) {
-      if (ttt.over || ttt.board[idx]) return;
+      if (tttSeries.awaitingStart || ttt.over || ttt.board[idx]) return;
       ttt.board[idx] = ttt.turn; playTone(ttt.turn === "X" ? 520 : 410, 0.06, 0.08);
       const res = checkTttWin(ttt.board);
-      if (res) { ttt.over = true; ttt.winLine = res.line; if (res.winner === "X") addPlayerPoints(1, 1); else if (res.winner === "O") addPlayerPoints(2, 1); renderTtt(); return; }
+      if (res) { ttt.over = true; ttt.winLine = res.line; renderTtt(); completeTttRound(res.winner); return; }
       ttt.turn = ttt.turn === "X" ? "O" : "X"; renderTtt();
-      if (!ttt.over && appState.ttt.mode === "BOT" && ttt.turn === "O") {
+      if (!ttt.over && !tttSeries.awaitingStart && appState.ttt.mode === "BOT" && ttt.turn === "O") {
         setTimeout(() => { const m = pickTttBotMove(ttt.board); if (m >= 0) playTttMove(m); }, 250);
       }
     }
+
     function renderTtt() {
       const el = document.getElementById("tttBoard"); el.innerHTML = "";
       ttt.board.forEach((val, i) => {
@@ -2107,30 +2809,64 @@
         el.appendChild(cell);
       });
       const res = checkTttWin(ttt.board);
-      document.getElementById("tttStatus").textContent = res ? (res.winner === "DRAW" ? "Draw!" : `Player ${res.winner} Wins! (+1 pt)`) : `Player ${ttt.turn}'s turn`;
+      document.getElementById("tttStatus").textContent = res ? (res.winner === "DRAW" ? "Draw!" : `${res.winner} Wins Round!`) : `Turn: ${ttt.turn}`;
     }
-    function newTttGame() { ttt = { board: Array(9).fill(null), turn: "X", over: false, winLine: [] }; renderTtt(); }
-    document.getElementById("btnTttNew").addEventListener("click", newTttGame);
+    document.getElementById("btnTttNew").addEventListener("click", newTttSeries);
+    document.getElementById("btnTttStartRound").addEventListener("click", () => { if (tttSeries.done) newTttSeries(); else startTttRoundBoard(); });
 
-    // FLAPPY BIRD ENGINE WITH BIRD & CAPPED PIPES
+    // FLAPPY BIRD ENGINE (4 ROUNDS WITH START PROMPT)
     const flappyCanvas = document.getElementById("flappyCanvas"), fctx = flappyCanvas.getContext("2d");
     const FW = flappyCanvas.width, FH = flappyCanvas.height;
     let bird = { x: 190, y: FH / 2, vy: 0, r: 17, wing: 0 }, pipes = [], fScore = 0, fOver = false, fSpawn = 0;
+    let flappySeries = { round: 1, awaitingStart: true, done: false };
 
-    function initFlappy() {
+    function showFlappyPrompt(title, sub, btnText) {
+      flappySeries.awaitingStart = true;
+      document.getElementById("flappyOverlayTitle").textContent = title;
+      document.getElementById("flappyOverlaySub").textContent = sub;
+      document.getElementById("btnFlappyRetry").textContent = btnText;
+      document.getElementById("flappyOverlay").classList.add("active");
+    }
+
+    function startFlappyRoundBoard() {
       bird = { x: 190, y: FH / 2, vy: 0, r: 17, wing: 0 }; pipes = []; fScore = 0; fOver = false; fSpawn = 20;
+      flappySeries.awaitingStart = false;
+      document.getElementById("flappyRoundPill").textContent = `Round ${flappySeries.round}/${TOTAL_ROUNDS}`;
       document.getElementById("flappyOverlay").classList.remove("active");
     }
+
+    function newFlappySeries() {
+      flappySeries = { round: 1, awaitingStart: true, done: false };
+      document.getElementById("flappyRoundPill").textContent = `Round 1/${TOTAL_ROUNDS}`;
+      showFlappyPrompt(`ROUND 1 OF ${TOTAL_ROUNDS}`, `${playerLabel(getActivePlayerNums()[0] || 1)} — Click Start Round`, "Start Round 1");
+    }
+
+    function endFlappy() {
+      fOver = true;
+      recordHighScore("flappy", fScore);
+      playTone(170, 0.2, 0.1);
+      const p1 = getActivePlayerNums()[0] || 1;
+      if (fScore > 0) addPlayerPoints(p1, 1);
+
+      if (flappySeries.round >= TOTAL_ROUNDS) {
+        flappySeries.done = true;
+        showFlappyPrompt("4-ROUND FLAPPY COMPLETE", `Round ${flappySeries.round} score: ${fScore} (Best: ${appState.highScores.flappy})`, "Play New 4-Round Series");
+      } else {
+        flappySeries.round += 1;
+        showFlappyPrompt(`ROUND ${flappySeries.round} OF ${TOTAL_ROUNDS}`, `Round ${flappySeries.round - 1} score: ${fScore}. Start Round ${flappySeries.round}?`, `Start Round ${flappySeries.round}`);
+      }
+    }
+
     function flapBird() {
-      if (fOver) { initFlappy(); return; }
+      if (flappySeries.awaitingStart || fOver) return;
       bird.vy = -7.6; bird.wing = 1; playTone(620, 0.06, 0.08);
     }
     flappyCanvas.addEventListener("pointerdown", () => { if (activeScreen === "flappy") flapBird(); });
 
     function updateFlappy() {
-      if (activeScreen !== "flappy" || fOver || settingsModal.classList.contains("open") || secretBackdrop.classList.contains("open")) return;
+      if (activeScreen !== "flappy" || flappySeries.awaitingStart || fOver || settingsModal.classList.contains("open") || secretBackdrop.classList.contains("open")) return;
       bird.vy += appState.flappy.gravity; bird.y += bird.vy; bird.wing *= 0.88;
-      if (bird.y - bird.r < 10 || bird.y + bird.r > FH - 10) { fOver = true; playTone(170, 0.2, 0.1); document.getElementById("flappyOverlaySub").textContent = `Final Score: ${fScore}`; document.getElementById("flappyOverlay").classList.add("active"); return; }
+      if (bird.y - bird.r < 10 || bird.y + bird.r > FH - 10) { endFlappy(); return; }
       if (--fSpawn <= 0) {
         const gap = appState.flappy.pipeGap, topH = 70 + Math.random() * (FH - gap - 160);
         pipes.push({ x: FW + 20, w: 68, topH, gap, passed: false }); fSpawn = 95;
@@ -2139,8 +2875,8 @@
         const p = pipes[i]; p.x -= appState.flappy.speed;
         const hitX = bird.x + bird.r > p.x && bird.x - bird.r < p.x + p.w;
         const hitY = bird.y - bird.r < p.topH || bird.y + bird.r > p.topH + p.gap;
-        if (hitX && hitY) { fOver = true; playTone(170, 0.2, 0.1); document.getElementById("flappyOverlaySub").textContent = `Final Score: ${fScore}`; document.getElementById("flappyOverlay").classList.add("active"); return; }
-        if (!p.passed && p.x + p.w < bird.x) { p.passed = true; fScore++; addPlayerPoints(1, 1); playTone(740, 0.06, 0.07); }
+        if (hitX && hitY) { endFlappy(); return; }
+        if (!p.passed && p.x + p.w < bird.x) { p.passed = true; fScore++; recordHighScore("flappy", fScore); playTone(740, 0.06, 0.07); }
         if (p.x + p.w < -50) pipes.splice(i, 1);
       }
     }
@@ -2148,84 +2884,257 @@
     function drawPipeColumn(x, y, w, h, isTop) {
       if (h <= 0) return;
       const grad = fctx.createLinearGradient(x, 0, x + w, 0);
-      grad.addColorStop(0, "#15803d");
-      grad.addColorStop(0.35, "#4ade80");
-      grad.addColorStop(1, "#166534");
-      fctx.fillStyle = grad;
-      fctx.fillRect(x, y, w, h);
-      fctx.strokeStyle = "#052e16";
-      fctx.lineWidth = 2.5;
-      fctx.strokeRect(x, y, w, h);
-
-      const capH = 22, capPad = 6;
-      const capY = isTop ? y + h - capH : y;
-      fctx.fillStyle = grad;
-      fctx.beginPath();
-      fctx.roundRect(x - capPad, capY, w + capPad * 2, capH, 5);
-      fctx.fill();
-      fctx.stroke();
+      grad.addColorStop(0, "#15803d"); grad.addColorStop(0.35, "#4ade80"); grad.addColorStop(1, "#166534");
+      fctx.fillStyle = grad; fctx.fillRect(x, y, w, h);
+      fctx.strokeStyle = "#052e16"; fctx.lineWidth = 2.5; fctx.strokeRect(x, y, w, h);
+      const capH = 22, capPad = 6, capY = isTop ? y + h - capH : y;
+      fctx.fillStyle = grad; fctx.beginPath(); fctx.roundRect(x - capPad, capY, w + capPad * 2, capH, 5); fctx.fill(); fctx.stroke();
     }
 
     function drawFlappy() {
       const t = THEMES[appState.general.style] || THEMES.GNOME;
       fctx.fillStyle = t.bg; fctx.fillRect(0, 0, FW, FH);
-
       for (const p of pipes) {
         drawPipeColumn(p.x, 0, p.w, p.topH, true);
         const botY = p.topH + p.gap;
         drawPipeColumn(p.x, botY, p.w, FH - botY, false);
       }
-
       fctx.save();
       fctx.translate(bird.x, bird.y);
       fctx.rotate(Math.max(-0.45, Math.min(0.65, bird.vy * 0.055)));
-
-      fctx.fillStyle = "#facc15";
-      fctx.strokeStyle = "#713f12";
-      fctx.lineWidth = 2.5;
-      fctx.beginPath();
-      fctx.ellipse(0, 0, bird.r + 2, bird.r, 0, 0, Math.PI * 2);
-      fctx.fill();
-      fctx.stroke();
-
-      fctx.fillStyle = "#fef08a";
-      fctx.beginPath();
-      fctx.ellipse(-4, 2 + bird.wing * -5, 9, 6, -0.25, 0, Math.PI * 2);
-      fctx.fill();
-      fctx.stroke();
-
-      fctx.fillStyle = "#ffffff";
-      fctx.beginPath();
-      fctx.arc(7, -5, 5.5, 0, Math.PI * 2);
-      fctx.fill();
-      fctx.fillStyle = "#0f172a";
-      fctx.beginPath();
-      fctx.arc(8.5, -5, 2.5, 0, Math.PI * 2);
-      fctx.fill();
-
-      fctx.fillStyle = "#f97316";
-      fctx.beginPath();
-      fctx.moveTo(bird.r, -2);
-      fctx.lineTo(bird.r + 11, 2);
-      fctx.lineTo(bird.r, 6);
-      fctx.closePath();
-      fctx.fill();
-      fctx.stroke();
-
+      fctx.fillStyle = "#facc15"; fctx.strokeStyle = "#713f12"; fctx.lineWidth = 2.5;
+      fctx.beginPath(); fctx.ellipse(0, 0, bird.r + 2, bird.r, 0, 0, Math.PI * 2); fctx.fill(); fctx.stroke();
+      fctx.fillStyle = "#fef08a"; fctx.beginPath(); fctx.ellipse(-4, 2 + bird.wing * -5, 9, 6, -0.25, 0, Math.PI * 2); fctx.fill(); fctx.stroke();
+      fctx.fillStyle = "#ffffff"; fctx.beginPath(); fctx.arc(7, -5, 5.5, 0, Math.PI * 2); fctx.fill();
+      fctx.fillStyle = "#0f172a"; fctx.beginPath(); fctx.arc(8.5, -5, 2.5, 0, Math.PI * 2); fctx.fill();
+      fctx.fillStyle = "#f97316"; fctx.beginPath(); fctx.moveTo(bird.r, -2); fctx.lineTo(bird.r + 11, 2); fctx.lineTo(bird.r, 6); fctx.closePath(); fctx.fill(); fctx.stroke();
       fctx.restore();
-
       fctx.fillStyle = t.text; fctx.font = "bold 36px Consolas, monospace"; fctx.textAlign = "center"; fctx.fillText(String(fScore), FW / 2, 58);
     }
-    document.getElementById("btnFlappyNew").addEventListener("click", initFlappy);
-    document.getElementById("btnFlappyRetry").addEventListener("click", initFlappy);
+    document.getElementById("btnFlappyNew").addEventListener("click", newFlappySeries);
+    document.getElementById("btnFlappyRetry").addEventListener("click", () => { if (flappySeries.done) newFlappySeries(); else startFlappyRoundBoard(); });
+
+    // REACTION REFLEX ENGINE (4 ROUNDS WITH START PROMPT)
+    const reflexCanvas = document.getElementById("reflexCanvas"), rfctx = reflexCanvas.getContext("2d");
+    let reflex = { phase: "waiting", step: 1, score: 0, lastMs: null, goTime: 0, timerId: null };
+    let reflexSeries = { round: 1, awaitingStart: true, done: false };
+
+    function clearReflexTimer() { if (reflex.timerId) { clearTimeout(reflex.timerId); reflex.timerId = null; } }
+    function scheduleReflexTarget() {
+      clearReflexTimer();
+      const delay = appState.reflex.minDelayMs + Math.random() * Math.max(200, appState.reflex.maxDelayMs - appState.reflex.minDelayMs);
+      reflex.phase = "waiting";
+      reflex.timerId = setTimeout(() => { reflex.phase = "ready"; reflex.goTime = performance.now(); playTone(680, 0.05, 0.07); drawReflex(); }, delay);
+    }
+
+    function showReflexPrompt(title, sub, btnText) {
+      clearReflexTimer();
+      reflexSeries.awaitingStart = true;
+      document.getElementById("reflexOverlayTitle").textContent = title;
+      document.getElementById("reflexOverlaySub").textContent = sub;
+      document.getElementById("btnReflexRetry").textContent = btnText;
+      document.getElementById("reflexOverlay").classList.add("active");
+    }
+
+    function startReflexRoundBoard() {
+      reflex = { phase: "waiting", step: 1, score: 0, lastMs: null, goTime: 0, timerId: null };
+      reflexSeries.awaitingStart = false;
+      document.getElementById("reflexScoreLabel").textContent = "Score: 0";
+      document.getElementById("reflexRoundPill").textContent = `Round ${reflexSeries.round}/${TOTAL_ROUNDS}`;
+      document.getElementById("reflexOverlay").classList.remove("active");
+      scheduleReflexTarget();
+      drawReflex();
+    }
+
+    function newReflexSeries() {
+      reflexSeries = { round: 1, awaitingStart: true, done: false };
+      document.getElementById("reflexRoundPill").textContent = `Round 1/${TOTAL_ROUNDS}`;
+      showReflexPrompt(`ROUND 1 OF ${TOTAL_ROUNDS}`, `${playerLabel(getActivePlayerNums()[0] || 1)} — Click Start Round`, "Start Round 1");
+      drawReflex();
+    }
+
+    function handleReflexAction() {
+      if (activeScreen !== "reflex" || reflexSeries.awaitingStart || settingsModal.classList.contains("open") || secretBackdrop.classList.contains("open")) return;
+      const totalTargets = appState.reflex.targetsPerRound || 4;
+      if (reflex.phase === "waiting") { reflex.lastMs = null; playTone(220, 0.09, 0.07); scheduleReflexTarget(); drawReflex(); return; }
+      const ms = Math.round(performance.now() - reflex.goTime);
+      reflex.lastMs = ms;
+      const pts = Math.max(10, Math.round(1000 / Math.max(120, ms)));
+      reflex.score += pts; recordHighScore("reflex", reflex.score);
+      document.getElementById("reflexScoreLabel").textContent = `Score: ${reflex.score}`;
+      playTone(820, 0.06, 0.08);
+      if (reflex.step >= totalTargets) {
+        clearReflexTimer();
+        const p1 = getActivePlayerNums()[0] || 1;
+        addPlayerPoints(p1, 1);
+        if (reflexSeries.round >= TOTAL_ROUNDS) {
+          reflexSeries.done = true;
+          showReflexPrompt("4-ROUND REFLEX COMPLETE", `Round ${reflexSeries.round} score: ${reflex.score} pts (+1 pt). Series complete!`, "Play New 4-Round Series");
+        } else {
+          reflexSeries.round += 1;
+          showReflexPrompt(`ROUND ${reflexSeries.round} OF ${TOTAL_ROUNDS}`, `Round ${reflexSeries.round - 1} score: ${reflex.score} pts (+1 pt). Start Round ${reflexSeries.round}?`, `Start Round ${reflexSeries.round}`);
+        }
+      } else {
+        reflex.step += 1; scheduleReflexTarget();
+      }
+      drawReflex();
+    }
+
+    function drawReflex() {
+      const t = THEMES[appState.general.style] || THEMES.GNOME;
+      const totalTargets = appState.reflex.targetsPerRound || 4;
+      rfctx.fillStyle = reflex.phase === "ready" ? "#16a34a" : t.bg;
+      rfctx.fillRect(0, 0, reflexCanvas.width, reflexCanvas.height);
+      rfctx.fillStyle = t.text; rfctx.font = "bold 32px Consolas, monospace"; rfctx.textAlign = "center";
+      const promptText = reflex.phase === "ready" ? "CLICK / SPACE NOW!" : "Wait for green... (early click resets timer)";
+      rfctx.fillText(promptText, reflexCanvas.width / 2, reflexCanvas.height / 2 - 20);
+      rfctx.fillStyle = reflex.phase === "ready" ? "#ecfdf5" : t.muted; rfctx.font = "18px Consolas, monospace";
+      const lastText = reflex.lastMs != null ? `Last: ${reflex.lastMs} ms` : "Last: --";
+      rfctx.fillText(`Round ${reflexSeries.round}/${TOTAL_ROUNDS} • Target ${reflex.step}/${totalTargets} • ${lastText}`, reflexCanvas.width / 2, reflexCanvas.height / 2 + 28);
+    }
+    document.getElementById("btnReflexNew").addEventListener("click", newReflexSeries);
+    document.getElementById("btnReflexRetry").addEventListener("click", () => { if (reflexSeries.done) newReflexSeries(); else startReflexRoundBoard(); });
+    reflexCanvas.addEventListener("pointerdown", () => { if (activeScreen === "reflex") handleReflexAction(); });
+
+    // AIM ROUNDS ENGINE (4 ROUNDS WITH START PROMPT & ACTIVE PLAYERS)
+    const aimCanvas = document.getElementById("aimCanvas"), actx = aimCanvas.getContext("2d");
+    const AW = aimCanvas.width, AH = aimCanvas.height;
+    let aimGame = { phase: "idle", activeList: [1, 2], turnPos: 0, round: 1, roundScore: 0, playerTotals: {}, target: null, roundEndAt: 0, awaitingStart: true, done: false };
+
+    function spawnAimTarget() {
+      const r = appState.aim.targetRadius || 28, pad = r + 36;
+      aimGame.target = { x: pad + Math.random() * (AW - pad * 2), y: 76 + r + Math.random() * (AH - 112 - r * 2), r };
+    }
+
+    function currentAimPlayerNum() {
+      return aimGame.activeList[aimGame.turnPos] || 1;
+    }
+
+    function updateAimHud() {
+      const pNum = currentAimPlayerNum();
+      document.getElementById("aimTurnLabel").textContent = `${playerLabel(pNum)} • Round ${aimGame.round}/${TOTAL_ROUNDS}`;
+      document.getElementById("aimScoreLabel").textContent = `Round: ${aimGame.roundScore} | Total: ${aimGame.playerTotals[pNum] || 0}`;
+    }
+
+    function showAimPrompt(title, sub, btnText) {
+      aimGame.awaitingStart = true;
+      document.getElementById("aimOverlayTitle").textContent = title;
+      document.getElementById("aimOverlaySub").textContent = sub;
+      document.getElementById("btnAimRetry").textContent = btnText;
+      document.getElementById("aimOverlay").classList.add("active");
+    }
+
+    function startAimTurnBoard() {
+      aimGame.phase = "playing";
+      aimGame.roundScore = 0;
+      aimGame.roundEndAt = performance.now() + (appState.aim.roundMs || 6000);
+      aimGame.awaitingStart = false;
+      document.getElementById("aimOverlay").classList.remove("active");
+      spawnAimTarget();
+      updateAimHud();
+    }
+
+    function newAimSeries() {
+      const list = getActivePlayerNums();
+      const totals = {}; for (const n of list) totals[n] = 0;
+      aimGame = { phase: "idle", activeList: list, turnPos: 0, round: 1, roundScore: 0, playerTotals: totals, target: null, roundEndAt: 0, awaitingStart: true, done: false };
+      updateAimHud();
+      showAimPrompt(`ROUND 1 OF ${TOTAL_ROUNDS}`, `${playerLabel(list[0])} up first — Click Start Round`, "Start Round 1");
+    }
+
+    function finishAimSeries() {
+      aimGame.phase = "done";
+      aimGame.done = true;
+      const entries = aimGame.activeList.map((pNum) => ({ pNum, pts: aimGame.playerTotals[pNum] || 0 }));
+      entries.sort((a, b) => b.pts - a.pts);
+      const topScore = entries[0]?.pts || 0;
+      recordHighScore("aim", topScore);
+
+      if (entries.length >= 2 && entries[0].pts === entries[1].pts) {
+        showAimPrompt("4-ROUND AIM TIE!", `${entries.map((e) => `${playerLabel(e.pNum)}: ${e.pts}`).join(" • ")}`, "Play New 4-Round Series");
+      } else {
+        const win = entries[0];
+        addPlayerPoints(win.pNum, 1);
+        showAimPrompt(`${playerLabel(win.pNum)} WINS (+1 PT)!`, entries.map((e) => `${playerLabel(e.pNum)}: ${e.pts} pts`).join(" • "), "Play New 4-Round Series");
+      }
+    }
+
+    function advanceAimStep() {
+      const pNum = currentAimPlayerNum();
+      aimGame.playerTotals[pNum] = (aimGame.playerTotals[pNum] || 0) + aimGame.roundScore;
+      aimGame.roundScore = 0;
+
+      if (aimGame.turnPos + 1 < aimGame.activeList.length) {
+        aimGame.turnPos += 1;
+        updateAimHud();
+        showAimPrompt(`ROUND ${aimGame.round} OF ${TOTAL_ROUNDS}`, `${playerLabel(currentAimPlayerNum())}'s turn for Round ${aimGame.round}`, `Start ${playerLabel(currentAimPlayerNum())}`);
+        return;
+      }
+
+      if (aimGame.round < TOTAL_ROUNDS) {
+        aimGame.round += 1;
+        aimGame.turnPos = 0;
+        updateAimHud();
+        showAimPrompt(`ROUND ${aimGame.round} OF ${TOTAL_ROUNDS}`, `${playerLabel(currentAimPlayerNum())} starts Round ${aimGame.round}`, `Start Round ${aimGame.round}`);
+        return;
+      }
+
+      finishAimSeries();
+    }
+
+    function tickAim(now) {
+      if (activeScreen !== "aim" || aimGame.awaitingStart || aimGame.phase !== "playing") return;
+      if (settingsModal.classList.contains("open") || secretBackdrop.classList.contains("open")) return;
+      if (now >= aimGame.roundEndAt) { playTone(280, 0.08, 0.07); advanceAimStep(); }
+    }
+
+    function drawAim() {
+      const t = THEMES[appState.general.style] || THEMES.GNOME;
+      actx.fillStyle = t.bg; actx.fillRect(0, 0, AW, AH);
+      const remMs = Math.max(0, aimGame.roundEndAt - performance.now());
+      const secLeft = (remMs / 1000).toFixed(1);
+      const pNum = currentAimPlayerNum();
+
+      actx.fillStyle = t.muted; actx.font = "16px Consolas, monospace"; actx.textAlign = "left";
+      actx.fillText(`${playerLabel(pNum)}  •  Round ${aimGame.round}/${TOTAL_ROUNDS}`, 24, 34);
+
+      actx.textAlign = "right";
+      actx.fillStyle = remMs < 1500 ? "#ef4444" : t.accent;
+      actx.fillText(`Time: ${secLeft}s`, AW - 24, 34);
+
+      if (aimGame.target && aimGame.phase === "playing" && !aimGame.awaitingStart) {
+        const tg = aimGame.target;
+        actx.strokeStyle = t.accent; actx.lineWidth = 3;
+        actx.beginPath(); actx.arc(tg.x, tg.y, tg.r + 6, 0, Math.PI * 2); actx.stroke();
+        actx.fillStyle = "#ef4444";
+        actx.beginPath(); actx.arc(tg.x, tg.y, tg.r, 0, Math.PI * 2); actx.fill();
+        actx.fillStyle = "#ffffff";
+        actx.beginPath(); actx.arc(tg.x, tg.y, Math.max(4, tg.r * 0.28), 0, Math.PI * 2); actx.fill();
+      }
+    }
+
+    aimCanvas.addEventListener("pointerdown", (e) => {
+      if (activeScreen !== "aim" || aimGame.awaitingStart || aimGame.phase !== "playing" || !aimGame.target) return;
+      const rect = aimCanvas.getBoundingClientRect();
+      const mx = (e.clientX - rect.left) * (AW / rect.width);
+      const my = (e.clientY - rect.top) * (AH / rect.height);
+      if (Math.hypot(mx - aimGame.target.x, my - aimGame.target.y) <= aimGame.target.r + 6) {
+        aimGame.roundScore += 10; playTone(720, 0.05, 0.07); spawnAimTarget(); updateAimHud();
+      } else playTone(210, 0.05, 0.05);
+    });
+
+    document.getElementById("btnNavAim").addEventListener("click", () => showScreen("aim"));
+    document.getElementById("btnAimNew").addEventListener("click", newAimSeries);
+    document.getElementById("btnAimRetry").addEventListener("click", () => { if (aimGame.done) newAimSeries(); else startAimTurnBoard(); });
 
     // INIT & LOOP
-    applyThemeAndTouch(); renderPointsBar(); syncSettingsControls(); newLudoGame(); initSnake(); newTttGame(); initFlappy();
+    applyThemeAndTouch(); renderRosterUI(); renderHighScoreBadges(); syncSettingsControls(); newPongSeries();
 
     function loop(now = performance.now()) {
       updatePong(); drawPong();
       stepSnake(now); drawSnake();
       updateFlappy(); drawFlappy();
+      tickAim(now); drawAim();
       requestAnimationFrame(loop);
     }
     requestAnimationFrame(loop);
