@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mini-Game Hub — Select Mode</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    body {
+      min-height: 100dvh;
+      background: #121216;
+      color: #f6f5f4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .picker {
+      width: 100%;
+      max-width: 420px;
+      background: #22232b;
+      border: 1px solid #484a56;
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .picker h1 {
+      font-size: 1.05rem;
+      color: #62a0ea;
+      letter-spacing: 0.4px;
+    }
+
+    .picker p {
+      font-size: 0.8rem;
+      color: #9a9996;
+      line-height: 1.4;
+    }
+
+    .choices {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .choice-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      text-decoration: none;
+      background: #16171d;
+      color: #f6f5f4;
+      border: 1px solid #484a56;
+      border-radius: 10px;
+      padding: 14px 10px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      transition: border-color 0.15s, transform 0.1s, background 0.15s;
+    }
+
+    .choice-btn span.sub {
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: #9a9996;
+    }
+
+    .choice-btn:hover {
+      border-color: #62a0ea;
+      background: #1c1e26;
+      transform: translateY(-1px);
+    }
+
+    .choice-btn.primary {
+      border-color: #62a0ea;
+    }
+
+    .auto-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.75rem;
+      color: #9a9996;
+      padding-top: 4px;
+      border-top: 1px solid #343642;
+    }
+
+    .auto-row button {
+      background: transparent;
+      color: #62a0ea;
+      border: 1px solid #484a56;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <main class="picker">
+    <h1>MINI-GAME HUB</h1>
+    <p>Choose which version to open:</p>
+
+    <div class="choices">
+      <a class="choice-btn primary" href="phone.html">
+        <span>📱 PHONE</span>
+        <span class="sub">Touch &amp; compact</span>
+      </a>
+      <a class="choice-btn" href="pc.html">
+        <span>🖥️ PC</span>
+        <span class="sub">Full desktop layout</span>
+      </a>
+    </div>
+
+    <div class="auto-row">
+      <span id="detectedLabel">Screen: checking...</span>
+      <button id="btnAutoGo" type="button">Auto-Open</button>
+    </div>
+  </main>
+
+  <script>
+    const isNarrow = window.matchMedia("(max-width: 720px)").matches;
+    const target = isNarrow ? "phone.html" : "pc.html";
+    document.getElementById("detectedLabel").textContent =
+      `Suggested: ${isNarrow ? "Phone" : "PC"}`;
+    document.getElementById("btnAutoGo").addEventListener("click", () => {
+      window.location.href = target;
+    });
+  </script>
+</body>
+</html>
