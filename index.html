@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Mini-Game Hub — Pong, Chess & Ludo</title>
+  <title>Mini-Game Hub</title>
   <style>
     :root {
       --bg: #1e1e24;
@@ -39,7 +39,7 @@
 
     .topbar {
       width: 100%;
-      max-width: 1020px;
+      max-width: 1040px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -61,7 +61,7 @@
 
     .points-bar {
       width: 100%;
-      max-width: 1020px;
+      max-width: 1040px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -92,7 +92,7 @@
     }
 
     .pt-chip input {
-      width: 58px;
+      width: 64px;
       background: #141419;
       color: var(--text);
       border: 1px solid var(--border);
@@ -103,7 +103,7 @@
     }
 
     .pt-chip input:disabled {
-      opacity: 0.8;
+      opacity: 0.85;
       border-color: transparent;
       background: transparent;
     }
@@ -159,7 +159,7 @@
     .screen {
       display: none;
       width: 100%;
-      max-width: 1020px;
+      max-width: 1040px;
       flex-direction: column;
       align-items: center;
       gap: 12px;
@@ -204,7 +204,6 @@
     }
 
     .game-card.playable:hover { border-color: var(--accent); }
-    .game-card.coming-soon { opacity: 0.7; border-style: dashed; }
 
     .card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .tag {
@@ -216,7 +215,6 @@
       color: var(--accent);
       border: 1px solid var(--border);
     }
-    .tag.soon { color: #facc15; }
     .game-card h2 { font-size: 1.15rem; }
     .game-card p { color: var(--muted); font-size: 0.84rem; line-height: 1.42; }
 
@@ -310,7 +308,7 @@
     .modal-backdrop.open { display: flex; }
 
     .settings-modal {
-      width: min(540px, 100%);
+      width: min(560px, 100%);
       max-height: 88vh;
       background: #181a22;
       border: 1px solid var(--accent);
@@ -321,6 +319,12 @@
       gap: 10px;
       overflow-y: auto;
       box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75);
+    }
+
+    .settings-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
     }
 
     .settings-tabs {
@@ -352,7 +356,7 @@
     }
 
     .setting-row input[type="range"] { accent-color: var(--accent); }
-    .setting-row input[type="password"] {
+    .setting-row input[type="password"], .setting-row input[type="number"] {
       background: var(--bg);
       color: var(--text);
       border: 1px solid var(--border);
@@ -363,11 +367,12 @@
     }
 
     .range-wrap { display: flex; align-items: center; gap: 8px; }
-    .val-badge { min-width: 48px; text-align: right; color: var(--accent); font-weight: 700; font-size: 0.78rem; }
+    .val-badge { min-width: 54px; text-align: right; color: var(--accent); font-weight: 700; font-size: 0.78rem; }
 
+    /* CHESS + ANIMATION */
     .chess-arena {
       width: 100%;
-      max-width: 840px;
+      max-width: 860px;
       display: flex;
       flex-wrap: wrap;
       align-items: flex-start;
@@ -375,43 +380,85 @@
       gap: 16px;
     }
 
-    .chess-board {
-      width: min(460px, 92vw);
+    .chess-stage {
+      position: relative;
+      width: min(468px, 92vw);
       aspect-ratio: 1 / 1;
-      display: grid;
-      grid-template-columns: repeat(8, 1fr);
-      grid-template-rows: repeat(8, 1fr);
       border: 3px solid var(--border);
       border-radius: 10px;
       overflow: hidden;
+    }
+
+    .chess-board {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      grid-template-rows: repeat(8, 1fr);
+    }
+
+    .chess-anim-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .chess-flying-piece {
+      position: absolute;
+      width: 12.5%;
+      height: 12.5%;
+      padding: 6px;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .chess-flying-piece svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.48));
     }
 
     .sq {
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: clamp(1.5rem, 5vw, 2.5rem);
       cursor: pointer;
       position: relative;
+      padding: 6px;
     }
 
-    .sq.light { background: #d8dee9; color: #181a20; }
-    .sq.dark { background: #4c566a; color: #101216; }
-    .sq.selected { background: #88c0d0 !important; outline: 3px solid var(--accent); outline-offset: -3px; }
+    .sq svg {
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35));
+      transition: transform 0.14s ease;
+    }
+
+    .sq.last-move {
+      box-shadow: inset 0 0 0 3px rgba(250, 204, 21, 0.55);
+    }
+
+    .sq.light { background: #e2e8f0; }
+    .sq.dark { background: #475569; }
+    .sq.selected { background: #7dd3fc !important; outline: 3px solid var(--accent); outline-offset: -3px; }
     .sq.legal::after {
       content: "";
-      width: 30%;
-      height: 30%;
+      width: 28%;
+      height: 28%;
       border-radius: 50%;
-      background: rgba(53, 132, 228, 0.7);
+      background: rgba(53, 132, 228, 0.75);
+      position: absolute;
     }
     .sq.legal.capture::after {
       width: 78%;
       height: 78%;
       background: transparent;
-      border: 4px solid rgba(224, 90, 71, 0.88);
+      border: 4px solid rgba(224, 90, 71, 0.9);
+      position: absolute;
     }
-    .sq.in-check { background: #e05a47 !important; }
+    .sq.in-check { background: #ef4444 !important; }
 
     .chess-sidebar {
       flex: 1;
@@ -437,6 +484,7 @@
 
     .move-log { max-height: 170px; overflow-y: auto; color: var(--muted); font-size: 0.78rem; }
 
+    /* LUDO */
     .ludo-layout {
       width: 100%;
       max-width: 880px;
@@ -474,10 +522,18 @@
     .lcell.yellow { background: #d4a11e; }
     .lcell.blue { background: #2b6fd6; }
     .lcell.home-yard { background: #181a20; }
+    .lcell.goal-center { background: conic-gradient(#2c9b5a 0deg 90deg, #d4a11e 90deg 180deg, #2b6fd6 180deg 270deg, #c93b4b 270deg 360deg); }
+    .lcell.safe::before {
+      content: "★";
+      position: absolute;
+      color: rgba(255, 255, 255, 0.58);
+      font-size: 0.78rem;
+      pointer-events: none;
+    }
 
     .token-dot {
-      width: 72%;
-      height: 72%;
+      width: 76%;
+      height: 76%;
       border-radius: 50%;
       border: 2px solid #ffffff;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
@@ -488,12 +544,23 @@
       font-weight: 800;
       color: #fff;
       z-index: 2;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .token-dot.hopping {
+      transform: scale(1.32) translateY(-2px);
+      box-shadow: 0 6px 14px rgba(255, 255, 255, 0.55);
     }
 
     .token-dot.movable {
       outline: 2px solid #fff;
-      box-shadow: 0 0 10px #fff;
-      transform: scale(1.1);
+      box-shadow: 0 0 12px #fff;
+      animation: tokenPulse 0.65s infinite alternate;
+    }
+
+    @keyframes tokenPulse {
+      from { transform: scale(1.06); }
+      to { transform: scale(1.22); }
     }
 
     .ludo-panel {
@@ -517,13 +584,69 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 12px;
+      gap: 12px;
     }
 
     .dice-face {
-      font-size: 2rem;
-      font-weight: 800;
-      color: var(--accent);
+      width: 58px;
+      height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      color: #111318;
+      border-radius: 12px;
+      font-size: 2.3rem;
+      line-height: 1;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
     }
+
+    .dice-face.rolling {
+      animation: diceTumble 0.42s ease-in-out infinite;
+    }
+
+    @keyframes diceTumble {
+      0% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-18deg) scale(1.08); }
+      50% { transform: rotate(18deg) scale(0.95); }
+      75% { transform: rotate(-10deg) scale(1.06); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+
+    /* TIC-TAC-TOE */
+    .ttt-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+      max-width: 480px;
+    }
+
+    .ttt-board {
+      width: min(360px, 88vw);
+      aspect-ratio: 1 / 1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .ttt-cell {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      font-size: 2.6rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .ttt-cell.x { color: var(--p1); }
+    .ttt-cell.o { color: var(--p2); }
+    .ttt-cell.win { border-color: #22c55e; background: rgba(34, 197, 94, 0.14); }
   </style>
 </head>
 <body>
@@ -535,6 +658,9 @@
       <button id="btnNavPong">Pong</button>
       <button id="btnNavChess">Chess</button>
       <button id="btnNavLudo">Ludo</button>
+      <button id="btnNavSnake">Snake</button>
+      <button id="btnNavTtt">Tic-Tac-Toe</button>
+      <button id="btnNavFlappy">Flappy</button>
       <button id="btnOpenSettings" class="primary">Settings</button>
     </div>
   </header>
@@ -548,13 +674,14 @@
     </div>
   </section>
 
+  <!-- HUB -->
   <section id="screenHub" class="screen active">
     <div class="hub-hero">
       <div>
         <h1>All-in-One Arcade &amp; Board Hub</h1>
         <p>Every screen has Settings, per-mode options save automatically, and points can be locked by password or exported.</p>
       </div>
-      <div class="tag">3 PLAYABLE GAMES</div>
+      <div class="tag">6 PLAYABLE GAMES</div>
     </div>
 
     <div class="game-grid">
@@ -568,38 +695,47 @@
 
       <div class="game-card playable">
         <div>
-          <div class="card-top"><h2>Chess</h2><span class="tag">VS BOT / 2P</span></div>
-          <p style="margin-top:8px;">Play vs Casual/Tactical Bot or vs Human with checkmate detection and Undo.</p>
+          <div class="card-top"><h2>Chess</h2><span class="tag">ANIMATED</span></div>
+          <p style="margin-top:8px;">Smooth piece slide animation, configurable bots or 2P, board flip, hints, and Undo.</p>
         </div>
         <button class="primary" onclick="showScreen('chess')">Play Chess</button>
       </div>
 
       <div class="game-card playable">
         <div>
-          <div class="card-top"><h2>Ludo</h2><span class="tag">2P–4P / BOT</span></div>
-          <p style="margin-top:8px;">Roll 6 to deploy tokens, race around the track, capture rivals, and reach home first.</p>
+          <div class="card-top"><h2>Ludo</h2><span class="tag">ANIMATED</span></div>
+          <p style="margin-top:8px;">Step-by-step token hopping, animated dice, safe stars, captures, and 2–4P/bot support.</p>
         </div>
         <button class="primary" onclick="showScreen('ludo')">Play Ludo</button>
       </div>
 
-      <div class="game-card coming-soon">
+      <div class="game-card playable">
         <div>
-          <div class="card-top"><h2>Brick Breaker</h2><span class="tag soon">COMING SOON</span></div>
-          <p style="margin-top:8px;">Bounce, break blocks, and collect multi-hit modifiers in a future update.</p>
+          <div class="card-top"><h2>Modern Snake</h2><span class="tag">PLAYABLE</span></div>
+          <p style="margin-top:8px;">Sleek rounded snake with glowing food, wall or wrap-around mode, and speed control.</p>
         </div>
-        <button disabled>Coming Soon</button>
+        <button class="primary" onclick="showScreen('snake')">Play Snake</button>
       </div>
 
-      <div class="game-card coming-soon">
+      <div class="game-card playable">
         <div>
-          <div class="card-top"><h2>Grid Snake</h2><span class="tag soon">COMING SOON</span></div>
-          <p style="margin-top:8px;">Classic grid snake with speed settings and custom themes coming soon.</p>
+          <div class="card-top"><h2>Tic-Tac-Toe</h2><span class="tag">PLAYABLE</span></div>
+          <p style="margin-top:8px;">Fast 3x3 matches against a configurable bot or a second player with win highlighting.</p>
         </div>
-        <button disabled>Coming Soon</button>
+        <button class="primary" onclick="showScreen('ttt')">Play Tic-Tac-Toe</button>
+      </div>
+
+      <div class="game-card playable">
+        <div>
+          <div class="card-top"><h2>Flappy Bird</h2><span class="tag">PLAYABLE</span></div>
+          <p style="margin-top:8px;">Flap through capped pipes with customizable gap, speed, and gravity.</p>
+        </div>
+        <button class="primary" onclick="showScreen('flappy')">Play Flappy Bird</button>
       </div>
     </div>
   </section>
 
+  <!-- PONG -->
   <section id="screenPong" class="screen">
     <div class="topbar">
       <div class="brand">PONG STUDIO</div>
@@ -637,6 +773,7 @@
     </div>
   </section>
 
+  <!-- CHESS -->
   <section id="screenChess" class="screen">
     <div class="topbar">
       <div class="brand">CHESS</div>
@@ -648,14 +785,17 @@
     </div>
 
     <div class="chess-arena">
-      <div id="chessBoard" class="chess-board"></div>
+      <div class="chess-stage">
+        <div id="chessBoard" class="chess-board"></div>
+        <div id="chessAnimLayer" class="chess-anim-layer"></div>
+      </div>
       <aside class="chess-sidebar">
         <div id="chessStatus" class="info-box" style="font-weight:700; color:var(--accent);">White to move</div>
         <div class="info-box">
           <div><strong>Captured by White:</strong> <span id="capByWhite">None</span></div>
           <div style="margin-top:4px;"><strong>Captured by Black:</strong> <span id="capByBlack">None</span></div>
         </div>
-        <div class="info-box">
+        <div id="chessLogBox" class="info-box">
           <div style="font-weight:700; margin-bottom:4px;">Moves</div>
           <div id="chessLog" class="move-log">No moves yet.</div>
         </div>
@@ -663,6 +803,7 @@
     </div>
   </section>
 
+  <!-- LUDO -->
   <section id="screenLudo" class="screen">
     <div class="topbar">
       <div class="brand">LUDO</div>
@@ -678,8 +819,8 @@
         <div id="ludoTurnInfo" class="info-box" style="font-weight:700; color:var(--accent);">Red's turn</div>
         <div class="dice-box">
           <div>
-            <div style="font-size:0.75rem; color:var(--muted);">DICE</div>
-            <div id="ludoDiceFace" class="dice-face">-</div>
+            <div style="font-size:0.72rem; color:var(--muted); margin-bottom:4px;">DICE</div>
+            <div id="ludoDiceFace" class="dice-face">🎲</div>
           </div>
           <button id="btnRollDice" class="primary">Roll Dice</button>
         </div>
@@ -688,6 +829,68 @@
     </div>
   </section>
 
+  <!-- SNAKE -->
+  <section id="screenSnake" class="screen">
+    <div class="topbar">
+      <div class="brand">MODERN SNAKE</div>
+      <div id="snakeScoreLabel" class="status-pill">Score: 0</div>
+      <div class="btn-group">
+        <button id="btnSnakeNew" class="primary">Restart</button>
+        <button onclick="openSettingsTab('snake')">Snake Settings</button>
+      </div>
+    </div>
+    <div class="stage-wrap">
+      <canvas id="snakeCanvas" width="920" height="620"></canvas>
+      <div id="snakeOverlay" class="overlay">
+        <h2 id="snakeOverlayTitle">GAME OVER</h2>
+        <p id="snakeOverlaySub">Press Restart or Space to play again</p>
+        <div class="btn-group">
+          <button id="btnSnakeRetry" class="primary">Play Again</button>
+          <button onclick="openSettingsTab('snake')">Settings</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TIC-TAC-TOE -->
+  <section id="screenTtt" class="screen">
+    <div class="topbar">
+      <div class="brand">TIC-TAC-TOE</div>
+      <div class="btn-group">
+        <button id="btnTttNew" class="primary">New Round</button>
+        <button onclick="openSettingsTab('ttt')">Tic-Tac-Toe Settings</button>
+      </div>
+    </div>
+    <div class="ttt-wrap">
+      <div id="tttStatus" class="info-box" style="font-weight:700; color:var(--accent); width:100%; text-align:center;">Player X's turn</div>
+      <div id="tttBoard" class="ttt-board"></div>
+    </div>
+  </section>
+
+  <!-- FLAPPY BIRD -->
+  <section id="screenFlappy" class="screen">
+    <div class="topbar">
+      <div class="brand">FLAPPY BIRD</div>
+      <div class="status-pill">Space / ↑ / Click to Flap</div>
+      <div class="btn-group">
+        <button id="btnFlappyNew" class="primary">Restart</button>
+        <button onclick="openSettingsTab('flappy')">Flappy Settings</button>
+      </div>
+    </div>
+    <div class="stage-wrap">
+      <canvas id="flappyCanvas" width="920" height="620"></canvas>
+      <div id="flappyOverlay" class="overlay">
+        <h2 id="flappyOverlayTitle">CRASHED!</h2>
+        <p id="flappyOverlaySub">Press Space or click Play Again</p>
+        <div class="btn-group">
+          <button id="btnFlappyRetry" class="primary">Play Again</button>
+          <button onclick="openSettingsTab('flappy')">Settings</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SETTINGS MODAL -->
   <div id="settingsModal" class="modal-backdrop">
     <div class="settings-modal">
       <div class="settings-header">
@@ -696,10 +899,13 @@
       </div>
 
       <div class="settings-tabs">
-        <button class="tab-btn active" data-tab="general">General &amp; Security</button>
+        <button class="tab-btn active" data-tab="general">General</button>
         <button class="tab-btn" data-tab="pong">Pong</button>
         <button class="tab-btn" data-tab="chess">Chess</button>
         <button class="tab-btn" data-tab="ludo">Ludo</button>
+        <button class="tab-btn" data-tab="snake">Snake</button>
+        <button class="tab-btn" data-tab="ttt">Tic-Tac-Toe</button>
+        <button class="tab-btn" data-tab="flappy">Flappy</button>
       </div>
 
       <div id="tab-general" class="tab-pane active">
@@ -714,43 +920,30 @@
             <option value="MATRIX">MATRIX</option>
           </select>
         </div>
-
         <div class="setting-row">
           <label for="cfgSound">Sound Effects</label>
-          <select id="cfgSound">
-            <option value="true">ON</option>
-            <option value="false">OFF</option>
-          </select>
+          <select id="cfgSound"><option value="true">ON</option><option value="false">OFF</option></select>
         </div>
-
         <div class="setting-row">
           <label for="cfgTouch">On-Screen Touch Pads</label>
-          <select id="cfgTouch">
-            <option value="true">ON</option>
-            <option value="false">OFF</option>
-          </select>
+          <select id="cfgTouch"><option value="true">ON</option><option value="false">OFF</option></select>
         </div>
-
         <div class="setting-row">
           <label>Points Lock Status</label>
           <span id="pointsLockStatus" class="val-badge">LOCKED</span>
         </div>
-
         <div class="setting-row">
           <label for="pwdOld">Current Password</label>
           <input id="pwdOld" type="password" placeholder="Default: 0312" />
         </div>
-
         <div class="setting-row">
           <label for="pwdNew">New Password</label>
           <input id="pwdNew" type="password" placeholder="Enter new password" />
         </div>
-
         <div class="setting-row">
           <label>Change Points Password</label>
           <button id="btnChangePassword" class="primary">Update Password</button>
         </div>
-
         <div class="setting-row">
           <label>Reset Saved Data</label>
           <button id="btnFactoryReset" class="danger">Reset Settings &amp; Points</button>
@@ -760,61 +953,49 @@
       <div id="tab-pong" class="tab-pane">
         <div class="setting-row">
           <label for="cfgPongPowerups">Power-Ups</label>
-          <select id="cfgPongPowerups">
-            <option value="true">ON</option>
-            <option value="false">OFF</option>
-          </select>
+          <select id="cfgPongPowerups"><option value="true">ON</option><option value="false">OFF</option></select>
         </div>
         <div class="setting-row">
           <label for="cfgPongTrail">Trail Effect</label>
           <select id="cfgPongTrail">
-            <option value="OFF">OFF</option>
-            <option value="SHORT">SHORT</option>
-            <option value="LONG">LONG</option>
-            <option value="RAINBOW">RAINBOW</option>
+            <option value="OFF">OFF</option><option value="SHORT">SHORT</option><option value="LONG">LONG</option><option value="RAINBOW">RAINBOW</option>
           </select>
         </div>
         <div class="setting-row">
           <label for="cfgPongPulse">Ball Pulse</label>
-          <select id="cfgPongPulse">
-            <option value="true">ON</option>
-            <option value="false">OFF</option>
-          </select>
+          <select id="cfgPongPulse"><option value="true">ON</option><option value="false">OFF</option></select>
         </div>
         <div class="setting-row">
           <label for="cfgPongSparks">Spark Burst</label>
-          <select id="cfgPongSparks">
-            <option value="true">ON</option>
-            <option value="false">OFF</option>
-          </select>
+          <select id="cfgPongSparks"><option value="true">ON</option><option value="false">OFF</option></select>
+        </div>
+        <div class="setting-row">
+          <label for="cfgPongWinScore">Winning Score</label>
+          <div class="range-wrap"><input id="cfgPongWinScore" type="range" min="3" max="21" step="1" /><span id="badgePongWinScore" class="val-badge"></span></div>
         </div>
         <div class="setting-row">
           <label for="cfgPongCurve">Spin Curve</label>
-          <div class="range-wrap">
-            <input id="cfgPongCurve" type="range" min="0" max="1" step="0.1" />
-            <span id="badgePongCurve" class="val-badge"></span>
-          </div>
+          <div class="range-wrap"><input id="cfgPongCurve" type="range" min="0" max="1" step="0.1" /><span id="badgePongCurve" class="val-badge"></span></div>
         </div>
         <div class="setting-row">
           <label for="cfgPongChaos">Chaos &amp; Spin</label>
-          <div class="range-wrap">
-            <input id="cfgPongChaos" type="range" min="0" max="1" step="0.1" />
-            <span id="badgePongChaos" class="val-badge"></span>
-          </div>
+          <div class="range-wrap"><input id="cfgPongChaos" type="range" min="0" max="1" step="0.1" /><span id="badgePongChaos" class="val-badge"></span></div>
         </div>
         <div class="setting-row">
           <label for="cfgPongSpeed">Base Speed</label>
-          <div class="range-wrap">
-            <input id="cfgPongSpeed" type="range" min="4" max="13" step="0.5" />
-            <span id="badgePongSpeed" class="val-badge"></span>
-          </div>
+          <div class="range-wrap"><input id="cfgPongSpeed" type="range" min="4" max="13" step="0.5" /><span id="badgePongSpeed" class="val-badge"></span></div>
+        </div>
+        <div class="setting-row">
+          <label for="cfgPongMaxSpeed">Max Ball Speed</label>
+          <div class="range-wrap"><input id="cfgPongMaxSpeed" type="range" min="10" max="26" step="1" /><span id="badgePongMaxSpeed" class="val-badge"></span></div>
+        </div>
+        <div class="setting-row">
+          <label for="cfgPongPaddleSpeed">Paddle Speed</label>
+          <div class="range-wrap"><input id="cfgPongPaddleSpeed" type="range" min="5" max="15" step="0.5" /><span id="badgePongPaddleSpeed" class="val-badge"></span></div>
         </div>
         <div class="setting-row">
           <label for="cfgPongPaddleH">Paddle Height</label>
-          <div class="range-wrap">
-            <input id="cfgPongPaddleH" type="range" min="70" max="160" step="10" />
-            <span id="badgePongPaddleH" class="val-badge"></span>
-          </div>
+          <div class="range-wrap"><input id="cfgPongPaddleH" type="range" min="70" max="160" step="10" /><span id="badgePongPaddleH" class="val-badge"></span></div>
         </div>
         <div class="setting-row">
           <label for="cfgPongP1">Left Player</label>
@@ -824,82 +1005,223 @@
           <label for="cfgPongP2">Right Player</label>
           <select id="cfgPongP2"><option value="HUMAN">HUMAN</option><option value="AI">AI BOT</option></select>
         </div>
+        <div class="setting-row">
+          <label for="cfgPongBotSkill">AI Bot Skill</label>
+          <div class="range-wrap"><input id="cfgPongBotSkill" type="range" min="0.4" max="1.25" step="0.05" /><span id="badgePongBotSkill" class="val-badge"></span></div>
+        </div>
       </div>
 
       <div id="tab-chess" class="tab-pane">
         <div class="setting-row">
           <label for="cfgChessMode">Opponent Mode</label>
-          <select id="cfgChessMode">
-            <option value="BOT">VS Bot (You = White)</option>
-            <option value="HUMAN">VS Human (2 Players)</option>
-          </select>
+          <select id="cfgChessMode"><option value="BOT">VS Bot (You = White)</option><option value="HUMAN">VS Human (2 Players)</option></select>
         </div>
         <div class="setting-row">
           <label for="cfgChessLevel">Bot Strength</label>
           <select id="cfgChessLevel">
             <option value="1">Casual Bot</option>
             <option value="2">Tactical Bot</option>
+            <option value="3">Strong Bot</option>
           </select>
+        </div>
+        <div class="setting-row">
+          <label for="cfgChessAnim">Piece Slide Animation</label>
+          <select id="cfgChessAnim"><option value="true">ON</option><option value="false">OFF</option></select>
+        </div>
+        <div class="setting-row">
+          <label for="cfgChessFlip">Flip Board (Black View)</label>
+          <select id="cfgChessFlip"><option value="false">OFF (White at bottom)</option><option value="true">ON (Black at bottom)</option></select>
+        </div>
+        <div class="setting-row">
+          <label for="cfgChessHints">Highlight Legal Moves</label>
+          <select id="cfgChessHints"><option value="true">ON</option><option value="false">OFF</option></select>
+        </div>
+        <div class="setting-row">
+          <label for="cfgChessLog">Show Move History</label>
+          <select id="cfgChessLog"><option value="true">ON</option><option value="false">OFF</option></select>
         </div>
       </div>
 
       <div id="tab-ludo" class="tab-pane">
         <div class="setting-row">
           <label for="cfgLudoPlayers">Players in Match</label>
-          <select id="cfgLudoPlayers">
-            <option value="2">2 Players (Red vs Yellow)</option>
-            <option value="4">4 Players (Red, Green, Yellow, Blue)</option>
-          </select>
+          <select id="cfgLudoPlayers"><option value="2">2 Players (Red vs Yellow)</option><option value="4">4 Players (All 4 Colors)</option></select>
         </div>
         <div class="setting-row">
           <label for="cfgLudoBots">Bot Players</label>
-          <select id="cfgLudoBots">
-            <option value="0">0 Bots (All Human)</option>
-            <option value="1">1 Bot</option>
-            <option value="2">2 Bots</option>
-            <option value="3">3 Bots</option>
+          <select id="cfgLudoBots"><option value="0">0 Bots</option><option value="1">1 Bot</option><option value="2">2 Bots</option><option value="3">3 Bots</option></select>
+        </div>
+        <div class="setting-row">
+          <label for="cfgLudoBotSmart">Bot Strategy</label>
+          <select id="cfgLudoBotSmart">
+            <option value="smart">Smart (Capture &amp; Exit Base)</option>
+            <option value="random">Random Move</option>
           </select>
         </div>
         <div class="setting-row">
+          <label for="cfgLudoAnim">Animated Dice &amp; Hops</label>
+          <select id="cfgLudoAnim"><option value="true">ON</option><option value="false">OFF (Instant)</option></select>
+        </div>
+        <div class="setting-row">
           <label for="cfgLudoSixExtra">Extra Roll on 6</label>
-          <select id="cfgLudoSixExtra">
-            <option value="true">ON</option>
-            <option value="false">OFF</option>
+          <select id="cfgLudoSixExtra"><option value="true">ON</option><option value="false">OFF</option></select>
+        </div>
+        <div class="setting-row">
+          <label for="cfgLudoCapBonus">Extra Roll on Capture</label>
+          <select id="cfgLudoCapBonus"><option value="true">ON</option><option value="false">OFF</option></select>
+        </div>
+        <div class="setting-row">
+          <label for="cfgLudoSafe">Show Safe Star Squares</label>
+          <select id="cfgLudoSafe"><option value="true">ON</option><option value="false">OFF</option></select>
+        </div>
+        <div class="setting-row">
+          <label for="cfgLudoExact">Exact Roll to Finish Home</label>
+          <select id="cfgLudoExact"><option value="true">ON (Classic)</option><option value="false">OFF (Overshoot allowed)</option></select>
+        </div>
+      </div>
+
+      <div id="tab-snake" class="tab-pane">
+        <div class="setting-row">
+          <label for="cfgSnakeSpeed">Snake Speed</label>
+          <div class="range-wrap"><input id="cfgSnakeSpeed" type="range" min="60" max="190" step="10" /><span id="badgeSnakeSpeed" class="val-badge"></span></div>
+        </div>
+        <div class="setting-row">
+          <label for="cfgSnakeWrap">Wall Mode</label>
+          <select id="cfgSnakeWrap"><option value="false">Solid Walls (Game Over)</option><option value="true">Wrap-Around Edges</option></select>
+        </div>
+      </div>
+
+      <div id="tab-ttt" class="tab-pane">
+        <div class="setting-row">
+          <label for="cfgTttMode">Opponent Mode</label>
+          <select id="cfgTttMode"><option value="BOT">VS Bot (You = X)</option><option value="HUMAN">VS Human (2 Players)</option></select>
+        </div>
+        <div class="setting-row">
+          <label for="cfgTttLevel">Bot Difficulty</label>
+          <select id="cfgTttLevel">
+            <option value="smart">Smart (Win / Block)</option>
+            <option value="casual">Casual</option>
           </select>
+        </div>
+      </div>
+
+      <div id="tab-flappy" class="tab-pane">
+        <div class="setting-row">
+          <label for="cfgFlappyGap">Pipe Gap Size</label>
+          <div class="range-wrap"><input id="cfgFlappyGap" type="range" min="115" max="220" step="10" /><span id="badgeFlappyGap" class="val-badge"></span></div>
+        </div>
+        <div class="setting-row">
+          <label for="cfgFlappySpeed">Scroll Speed</label>
+          <div class="range-wrap"><input id="cfgFlappySpeed" type="range" min="2.5" max="7.5" step="0.5" /><span id="badgeFlappySpeed" class="val-badge"></span></div>
+        </div>
+        <div class="setting-row">
+          <label for="cfgFlappyGravity">Gravity</label>
+          <div class="range-wrap"><input id="cfgFlappyGravity" type="range" min="0.25" max="0.7" step="0.05" /><span id="badgeFlappyGravity" class="val-badge"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HIDDEN PANEL (CTRL+K) -->
+  <div id="secretBackdrop" class="modal-backdrop">
+    <div class="settings-modal">
+      <div class="settings-header">
+        <h3 id="secretTitle">PANEL</h3>
+        <button id="btnCloseSecret">Close</button>
+      </div>
+      <div class="settings-tabs">
+        <button class="tab-btn active" data-stab="tools">Tools</button>
+        <button class="tab-btn" data-stab="security">Password</button>
+      </div>
+      <div id="stab-tools" class="tab-pane active">
+        <div class="setting-row">
+          <label for="secTargetPlayer">Target Player</label>
+          <select id="secTargetPlayer">
+            <option value="1">P1</option>
+            <option value="2">P2</option>
+            <option value="3">P3</option>
+            <option value="4">P4</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <label for="secPointAmount">Set Points</label>
+          <div class="range-wrap">
+            <input id="secPointAmount" type="number" value="50" />
+            <button id="btnSecApplyPoints" class="primary">Apply</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <label>Quick +25 Points</label>
+          <button id="btnSecAdd25">+25</button>
+        </div>
+        <div class="setting-row">
+          <label>Pong Auto-Win Match</label>
+          <button id="btnSecPongWin" class="primary">Win Pong</button>
+        </div>
+        <div class="setting-row">
+          <label>Ludo Instant Win</label>
+          <button id="btnSecLudoWin" class="primary">Win Ludo</button>
+        </div>
+        <div class="setting-row">
+          <label>Tic-Tac-Toe Instant Win</label>
+          <button id="btnSecTttWin" class="primary">Win TTT</button>
+        </div>
+      </div>
+      <div id="stab-security" class="tab-pane">
+        <div class="setting-row">
+          <label for="secPwdCurrent">Current Code</label>
+          <input id="secPwdCurrent" type="password" placeholder="530312" />
+        </div>
+        <div class="setting-row">
+          <label for="secPwdNext">New Code</label>
+          <input id="secPwdNext" type="password" placeholder="New code" />
+        </div>
+        <div class="setting-row">
+          <label>Save New Code</label>
+          <button id="btnSecSavePwd" class="primary">Update</button>
         </div>
       </div>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = "minigame_hub_state_v2";
+    const STORAGE_KEY = "minigame_hub_state_v6";
+    const DICE_GLYPHS = ["", "⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
 
     const defaultState = {
       password: "0312",
+      secretCode: "530312",
       points: { P1: 0, P2: 0, P3: 0, P4: 0 },
       general: { style: "GNOME", sound: true, touchControls: true },
       pong: {
         powerups: true, trail: "SHORT", pulse: true, sparks: true,
         spinCurve: 0.25, chaosSpin: 0.35, baseSpeed: 7.0, maxSpeed: 18.0,
         speedRamp: 0.06, paddleHeight: 110, paddleSpeed: 8.5, winScore: 7,
-        p1Mode: "HUMAN", p2Mode: "HUMAN",
+        p1Mode: "HUMAN", p2Mode: "HUMAN", botSkill: 0.95,
       },
-      chess: { mode: "BOT", botLevel: 2 },
-      ludo: { playerCount: 4, botCount: 2, sixExtra: true },
+      chess: { mode: "BOT", botLevel: 2, animateMoves: true, flipBoard: false, showHints: true, showLog: true },
+      ludo: { playerCount: 4, botCount: 2, botSmart: "smart", animateDice: true, sixExtra: true, captureBonus: true, showSafe: true, exactFinish: true },
+      snake: { stepMs: 115, wrapWalls: false },
+      ttt: { mode: "BOT", botLevel: "smart" },
+      flappy: { pipeGap: 160, speed: 3.8, gravity: 0.42 },
     };
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return structuredClone(defaultState);
-        const parsed = JSON.parse(raw);
+        const p = JSON.parse(raw);
         return {
-          password: parsed.password || "0312",
-          points: { ...defaultState.points, ...(parsed.points || {}) },
-          general: { ...defaultState.general, ...(parsed.general || {}) },
-          pong: { ...defaultState.pong, ...(parsed.pong || {}) },
-          chess: { ...defaultState.chess, ...(parsed.chess || {}) },
-          ludo: { ...defaultState.ludo, ...(parsed.ludo || {}) },
+          password: p.password || "0312",
+          secretCode: p.secretCode || "530312",
+          points: { ...defaultState.points, ...(p.points || {}) },
+          general: { ...defaultState.general, ...(p.general || {}) },
+          pong: { ...defaultState.pong, ...(p.pong || {}) },
+          chess: { ...defaultState.chess, ...(p.chess || {}) },
+          ludo: { ...defaultState.ludo, ...(p.ludo || {}) },
+          snake: { ...defaultState.snake, ...(p.snake || {}) },
+          ttt: { ...defaultState.ttt, ...(p.ttt || {}) },
+          flappy: { ...defaultState.flappy, ...(p.flappy || {}) },
         };
       } catch (_) {
         return structuredClone(defaultState);
@@ -908,10 +1230,7 @@
 
     const appState = loadState();
     let pointsUnlocked = false;
-
-    function saveState() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (_) {}
-    }
+    function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (_) {} }
 
     const THEMES = {
       GNOME: { bg: "#1e1e24", grid: "#2a2a32", line: "#484a56", p1: "#3584e4", p2: "#ff7800", ball: "#f6f5f4", text: "#f6f5f4", muted: "#9a9996", accent: "#62a0ea" },
@@ -925,77 +1244,42 @@
     function applyThemeAndTouch() {
       const t = THEMES[appState.general.style] || THEMES.GNOME;
       const r = document.documentElement;
-      r.style.setProperty("--bg", t.bg);
-      r.style.setProperty("--surface", t.grid);
-      r.style.setProperty("--border", t.line);
-      r.style.setProperty("--p1", t.p1);
-      r.style.setProperty("--p2", t.p2);
-      r.style.setProperty("--ball", t.ball);
-      r.style.setProperty("--text", t.text);
-      r.style.setProperty("--muted", t.muted);
-      r.style.setProperty("--accent", t.accent);
+      r.style.setProperty("--bg", t.bg); r.style.setProperty("--surface", t.grid); r.style.setProperty("--border", t.line);
+      r.style.setProperty("--p1", t.p1); r.style.setProperty("--p2", t.p2); r.style.setProperty("--ball", t.ball);
+      r.style.setProperty("--text", t.text); r.style.setProperty("--muted", t.muted); r.style.setProperty("--accent", t.accent);
       document.getElementById("touchDeck").classList.toggle("hidden", !appState.general.touchControls);
     }
 
     function renderPointsBar() {
-      const wrap = document.getElementById("pointsChips");
-      wrap.innerHTML = "";
+      const wrap = document.getElementById("pointsChips"); wrap.innerHTML = "";
       for (const key of ["P1", "P2", "P3", "P4"]) {
-        const chip = document.createElement("div");
-        chip.className = "pt-chip";
-        const lbl = document.createElement("span");
-        lbl.textContent = `${key}:`;
-        lbl.style.fontWeight = "700";
-
-        const inp = document.createElement("input");
-        inp.type = "number";
-        inp.value = appState.points[key] ?? 0;
-        inp.disabled = !pointsUnlocked;
-        inp.addEventListener("change", () => {
-          if (!pointsUnlocked) return;
-          appState.points[key] = parseInt(inp.value, 10) || 0;
-          inp.value = appState.points[key];
-          saveState();
-        });
-
-        chip.appendChild(lbl);
-        chip.appendChild(inp);
-        wrap.appendChild(chip);
+        const chip = document.createElement("div"); chip.className = "pt-chip";
+        const lbl = document.createElement("span"); lbl.textContent = `${key}:`; lbl.style.fontWeight = "700";
+        const inp = document.createElement("input"); inp.type = "number"; inp.value = appState.points[key] ?? 0; inp.disabled = !pointsUnlocked;
+        inp.addEventListener("change", () => { if (!pointsUnlocked) return; appState.points[key] = parseInt(inp.value, 10) || 0; inp.value = appState.points[key]; saveState(); });
+        chip.appendChild(lbl); chip.appendChild(inp); wrap.appendChild(chip);
       }
       document.getElementById("btnTogglePointEdit").textContent = pointsUnlocked ? "Lock Points" : "Unlock Points";
       document.getElementById("pointsLockStatus").textContent = pointsUnlocked ? "UNLOCKED" : "LOCKED";
     }
 
     function addPlayerPoints(playerNum, delta = 1) {
-      const k = `P${playerNum}`;
-      appState.points[k] = (appState.points[k] || 0) + delta;
-      saveState();
-      renderPointsBar();
+      const k = `P${playerNum}`; appState.points[k] = (appState.points[k] || 0) + delta; saveState(); renderPointsBar();
     }
 
     document.getElementById("btnTogglePointEdit").addEventListener("click", () => {
       if (pointsUnlocked) { pointsUnlocked = false; renderPointsBar(); return; }
       const entered = prompt("Enter points password:");
       if (entered === null) return;
-      if (entered === appState.password) { pointsUnlocked = true; renderPointsBar(); }
-      else alert("Incorrect password.");
+      if (entered === appState.password) { pointsUnlocked = true; renderPointsBar(); } else alert("Incorrect password.");
     });
 
     function downloadFile(filename, content, mime) {
-      const blob = new Blob([content], { type: mime });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url; a.download = filename; a.click();
-      URL.revokeObjectURL(url);
+      const blob = new Blob([content], { type: mime }); const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = filename; a.click(); URL.revokeObjectURL(url);
     }
-
-    document.getElementById("btnExportJson").addEventListener("click", () => {
-      downloadFile("points-export.json", JSON.stringify({ exportedAt: new Date().toISOString(), points: appState.points }, null, 2), "application/json");
-    });
-    document.getElementById("btnExportCsv").addEventListener("click", () => {
-      const rows = ["Player,Points", ...Object.entries(appState.points).map(([k, v]) => `${k},${v}`)];
-      downloadFile("points-export.csv", rows.join("\n"), "text/csv");
-    });
+    document.getElementById("btnExportJson").addEventListener("click", () => downloadFile("points-export.json", JSON.stringify({ exportedAt: new Date().toISOString(), points: appState.points }, null, 2), "application/json"));
+    document.getElementById("btnExportCsv").addEventListener("click", () => downloadFile("points-export.csv", ["Player,Points", ...Object.entries(appState.points).map(([k, v]) => `${k},${v}`)].join("\n"), "text/csv"));
 
     let audioCtx = null;
     function playTone(freq = 440, dur = 0.065, vol = 0.08) {
@@ -1005,29 +1289,43 @@
         if (audioCtx.state === "suspended") audioCtx.resume();
         const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
         osc.type = "triangle"; osc.frequency.value = freq;
-        g.gain.setValueAtTime(vol, audioCtx.currentTime);
-        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-        osc.connect(g); g.connect(audioCtx.destination);
-        osc.start(); osc.stop(audioCtx.currentTime + dur);
+        g.gain.setValueAtTime(vol, audioCtx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.connect(g); g.connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime + dur);
       } catch (_) {}
     }
 
     let activeScreen = "hub";
+    const SCREENS = {
+      hub: "screenHub",
+      pong: "screenPong",
+      chess: "screenChess",
+      ludo: "screenLudo",
+      snake: "screenSnake",
+      ttt: "screenTtt",
+      flappy: "screenFlappy",
+    };
+
     function showScreen(name) {
+      if (!SCREENS[name]) return;
       activeScreen = name;
-      document.getElementById("screenHub").classList.toggle("active", name === "hub");
-      document.getElementById("screenPong").classList.toggle("active", name === "pong");
-      document.getElementById("screenChess").classList.toggle("active", name === "chess");
-      document.getElementById("screenLudo").classList.toggle("active", name === "ludo");
+      for (const [key, id] of Object.entries(SCREENS)) {
+        document.getElementById(id).classList.toggle("active", key === name);
+      }
       const labels = {
-        hub: "Hub — Choose a Game",
+        hub: "Hub — 6 Playable Games",
         pong: `Pong (${appState.general.style})`,
         chess: `Chess (${appState.chess.mode === "BOT" ? "VS Bot" : "VS Human"})`,
         ludo: `Ludo (${appState.ludo.playerCount}P)`,
+        snake: "Modern Snake",
+        ttt: "Tic-Tac-Toe",
+        flappy: "Flappy Bird",
       };
-      document.getElementById("globalStatus").textContent = labels[name] || "Hub";
+      document.getElementById("globalStatus").textContent = labels[name];
       if (name === "chess") renderChess();
-      if (name === "ludo") renderLudo();
+      if (name === "ludo") { renderLudo(); maybeTriggerLudoBot(); }
+      if (name === "snake") initSnake();
+      if (name === "ttt") newTttGame();
+      if (name === "flappy") initFlappy();
     }
 
     document.getElementById("btnNavHub").addEventListener("click", () => showScreen("hub"));
@@ -1035,8 +1333,12 @@
     document.getElementById("btnNavPong").addEventListener("click", () => showScreen("pong"));
     document.getElementById("btnNavChess").addEventListener("click", () => showScreen("chess"));
     document.getElementById("btnNavLudo").addEventListener("click", () => showScreen("ludo"));
+    document.getElementById("btnNavSnake").addEventListener("click", () => showScreen("snake"));
+    document.getElementById("btnNavTtt").addEventListener("click", () => showScreen("ttt"));
+    document.getElementById("btnNavFlappy").addEventListener("click", () => showScreen("flappy"));
 
     const settingsModal = document.getElementById("settingsModal");
+    const secretBackdrop = document.getElementById("secretBackdrop");
 
     function syncSettingsControls() {
       document.getElementById("cfgStyle").value = appState.general.style;
@@ -1047,50 +1349,64 @@
       document.getElementById("cfgPongTrail").value = appState.pong.trail;
       document.getElementById("cfgPongPulse").value = String(appState.pong.pulse);
       document.getElementById("cfgPongSparks").value = String(appState.pong.sparks);
-      document.getElementById("cfgPongCurve").value = appState.pong.spinCurve;
-      document.getElementById("badgePongCurve").textContent = `${Math.round(appState.pong.spinCurve * 100)}%`;
-      document.getElementById("cfgPongChaos").value = appState.pong.chaosSpin;
-      document.getElementById("badgePongChaos").textContent = `${Math.round(appState.pong.chaosSpin * 100)}%`;
-      document.getElementById("cfgPongSpeed").value = appState.pong.baseSpeed;
-      document.getElementById("badgePongSpeed").textContent = appState.pong.baseSpeed.toFixed(1);
-      document.getElementById("cfgPongPaddleH").value = appState.pong.paddleHeight;
-      document.getElementById("badgePongPaddleH").textContent = `${appState.pong.paddleHeight}px`;
-      document.getElementById("cfgPongP1").value = appState.pong.p1Mode;
-      document.getElementById("cfgPongP2").value = appState.pong.p2Mode;
+      document.getElementById("cfgPongWinScore").value = appState.pong.winScore; document.getElementById("badgePongWinScore").textContent = `${appState.pong.winScore}`;
+      document.getElementById("cfgPongCurve").value = appState.pong.spinCurve; document.getElementById("badgePongCurve").textContent = `${Math.round(appState.pong.spinCurve * 100)}%`;
+      document.getElementById("cfgPongChaos").value = appState.pong.chaosSpin; document.getElementById("badgePongChaos").textContent = `${Math.round(appState.pong.chaosSpin * 100)}%`;
+      document.getElementById("cfgPongSpeed").value = appState.pong.baseSpeed; document.getElementById("badgePongSpeed").textContent = appState.pong.baseSpeed.toFixed(1);
+      document.getElementById("cfgPongMaxSpeed").value = appState.pong.maxSpeed; document.getElementById("badgePongMaxSpeed").textContent = appState.pong.maxSpeed.toFixed(0);
+      document.getElementById("cfgPongPaddleSpeed").value = appState.pong.paddleSpeed; document.getElementById("badgePongPaddleSpeed").textContent = appState.pong.paddleSpeed.toFixed(1);
+      document.getElementById("cfgPongPaddleH").value = appState.pong.paddleHeight; document.getElementById("badgePongPaddleH").textContent = `${appState.pong.paddleHeight}px`;
+      document.getElementById("cfgPongP1").value = appState.pong.p1Mode; document.getElementById("cfgPongP2").value = appState.pong.p2Mode;
+      document.getElementById("cfgPongBotSkill").value = appState.pong.botSkill; document.getElementById("badgePongBotSkill").textContent = `${Math.round(appState.pong.botSkill * 100)}%`;
 
       document.getElementById("cfgChessMode").value = appState.chess.mode;
       document.getElementById("cfgChessLevel").value = String(appState.chess.botLevel);
+      document.getElementById("cfgChessAnim").value = String(appState.chess.animateMoves);
+      document.getElementById("cfgChessFlip").value = String(appState.chess.flipBoard);
+      document.getElementById("cfgChessHints").value = String(appState.chess.showHints);
+      document.getElementById("cfgChessLog").value = String(appState.chess.showLog);
 
       document.getElementById("cfgLudoPlayers").value = String(appState.ludo.playerCount);
       document.getElementById("cfgLudoBots").value = String(appState.ludo.botCount);
+      document.getElementById("cfgLudoBotSmart").value = appState.ludo.botSmart;
+      document.getElementById("cfgLudoAnim").value = String(appState.ludo.animateDice);
       document.getElementById("cfgLudoSixExtra").value = String(appState.ludo.sixExtra);
+      document.getElementById("cfgLudoCapBonus").value = String(appState.ludo.captureBonus);
+      document.getElementById("cfgLudoSafe").value = String(appState.ludo.showSafe);
+      document.getElementById("cfgLudoExact").value = String(appState.ludo.exactFinish);
+
+      document.getElementById("cfgSnakeSpeed").value = appState.snake.stepMs; document.getElementById("badgeSnakeSpeed").textContent = `${appState.snake.stepMs}ms`;
+      document.getElementById("cfgSnakeWrap").value = String(appState.snake.wrapWalls);
+
+      document.getElementById("cfgTttMode").value = appState.ttt.mode;
+      document.getElementById("cfgTttLevel").value = appState.ttt.botLevel;
+
+      document.getElementById("cfgFlappyGap").value = appState.flappy.pipeGap; document.getElementById("badgeFlappyGap").textContent = `${appState.flappy.pipeGap}px`;
+      document.getElementById("cfgFlappySpeed").value = appState.flappy.speed; document.getElementById("badgeFlappySpeed").textContent = appState.flappy.speed.toFixed(1);
+      document.getElementById("cfgFlappyGravity").value = appState.flappy.gravity; document.getElementById("badgeFlappyGravity").textContent = appState.flappy.gravity.toFixed(2);
     }
 
     function openSettingsTab(tabName) {
       syncSettingsControls();
-      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabName));
-      document.querySelectorAll(".tab-pane").forEach((p) => p.classList.toggle("active", p.id === `tab-${tabName}`));
+      document.querySelectorAll("#settingsModal .tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabName));
+      document.querySelectorAll("#settingsModal .tab-pane").forEach((p) => p.classList.toggle("active", p.id === `tab-${tabName}`));
       settingsModal.classList.add("open");
     }
 
     document.getElementById("btnOpenSettings").addEventListener("click", () => {
-      const map = { hub: "general", pong: "pong", chess: "chess", ludo: "ludo" };
-      openSettingsTab(map[activeScreen] || "general");
+      openSettingsTab(activeScreen === "hub" ? "general" : activeScreen);
     });
     document.getElementById("btnCloseSettings").addEventListener("click", () => settingsModal.classList.remove("open"));
     settingsModal.addEventListener("click", (e) => { if (e.target === settingsModal) settingsModal.classList.remove("open"); });
-    document.querySelectorAll(".tab-btn").forEach((btn) => btn.addEventListener("click", () => openSettingsTab(btn.dataset.tab)));
+    document.querySelectorAll("#settingsModal .tab-btn").forEach((btn) => btn.addEventListener("click", () => openSettingsTab(btn.dataset.tab)));
 
     document.getElementById("btnChangePassword").addEventListener("click", () => {
-      const oldP = document.getElementById("pwdOld").value;
-      const newP = document.getElementById("pwdNew").value.trim();
+      const oldP = document.getElementById("pwdOld").value, newP = document.getElementById("pwdNew").value.trim();
       if (oldP !== appState.password) { alert("Current password is wrong."); return; }
       if (newP.length < 2) { alert("New password must be at least 2 characters."); return; }
       appState.password = newP; saveState();
-      document.getElementById("pwdOld").value = ""; document.getElementById("pwdNew").value = "";
-      alert("Password updated!");
+      document.getElementById("pwdOld").value = ""; document.getElementById("pwdNew").value = ""; alert("Password updated!");
     });
-
     document.getElementById("btnFactoryReset").addEventListener("click", () => {
       if (!confirm("Reset saved settings, password (back to 0312), and points?")) return;
       localStorage.removeItem(STORAGE_KEY); location.reload();
@@ -1109,39 +1425,102 @@
 
     function bindRangeCfg(id, badgeId, fmt, setter) {
       const el = document.getElementById(id);
-      el.addEventListener("input", () => {
-        const val = parseFloat(el.value);
-        document.getElementById(badgeId).textContent = fmt(val);
-        setter(val); saveState();
-      });
+      el.addEventListener("input", () => { const val = parseFloat(el.value); document.getElementById(badgeId).textContent = fmt(val); setter(val); saveState(); });
     }
+    bindRangeCfg("cfgPongWinScore", "badgePongWinScore", (v) => `${v}`, (v) => { appState.pong.winScore = v; });
     bindRangeCfg("cfgPongCurve", "badgePongCurve", (v) => `${Math.round(v * 100)}%`, (v) => { appState.pong.spinCurve = v; });
     bindRangeCfg("cfgPongChaos", "badgePongChaos", (v) => `${Math.round(v * 100)}%`, (v) => { appState.pong.chaosSpin = v; });
     bindRangeCfg("cfgPongSpeed", "badgePongSpeed", (v) => v.toFixed(1), (v) => { appState.pong.baseSpeed = v; });
+    bindRangeCfg("cfgPongMaxSpeed", "badgePongMaxSpeed", (v) => v.toFixed(0), (v) => { appState.pong.maxSpeed = v; });
+    bindRangeCfg("cfgPongPaddleSpeed", "badgePongPaddleSpeed", (v) => v.toFixed(1), (v) => { appState.pong.paddleSpeed = v; });
     bindRangeCfg("cfgPongPaddleH", "badgePongPaddleH", (v) => `${v}px`, (v) => { appState.pong.paddleHeight = v; });
+    bindRangeCfg("cfgPongBotSkill", "badgePongBotSkill", (v) => `${Math.round(v * 100)}%`, (v) => { appState.pong.botSkill = v; });
 
     document.getElementById("cfgChessMode").addEventListener("change", (e) => { appState.chess.mode = e.target.value; saveState(); newChessGame(); });
     document.getElementById("cfgChessLevel").addEventListener("change", (e) => { appState.chess.botLevel = parseInt(e.target.value, 10); saveState(); });
+    document.getElementById("cfgChessAnim").addEventListener("change", (e) => { appState.chess.animateMoves = e.target.value === "true"; saveState(); });
+    document.getElementById("cfgChessFlip").addEventListener("change", (e) => { appState.chess.flipBoard = e.target.value === "true"; saveState(); renderChess(); });
+    document.getElementById("cfgChessHints").addEventListener("change", (e) => { appState.chess.showHints = e.target.value === "true"; saveState(); renderChess(); });
+    document.getElementById("cfgChessLog").addEventListener("change", (e) => { appState.chess.showLog = e.target.value === "true"; saveState(); renderChess(); });
 
     document.getElementById("cfgLudoPlayers").addEventListener("change", (e) => { appState.ludo.playerCount = parseInt(e.target.value, 10); saveState(); newLudoGame(); });
     document.getElementById("cfgLudoBots").addEventListener("change", (e) => { appState.ludo.botCount = parseInt(e.target.value, 10); saveState(); newLudoGame(); });
+    document.getElementById("cfgLudoBotSmart").addEventListener("change", (e) => { appState.ludo.botSmart = e.target.value; saveState(); });
+    document.getElementById("cfgLudoAnim").addEventListener("change", (e) => { appState.ludo.animateDice = e.target.value === "true"; saveState(); });
     document.getElementById("cfgLudoSixExtra").addEventListener("change", (e) => { appState.ludo.sixExtra = e.target.value === "true"; saveState(); });
+    document.getElementById("cfgLudoCapBonus").addEventListener("change", (e) => { appState.ludo.captureBonus = e.target.value === "true"; saveState(); });
+    document.getElementById("cfgLudoSafe").addEventListener("change", (e) => { appState.ludo.showSafe = e.target.value === "true"; saveState(); renderLudo(); });
+    document.getElementById("cfgLudoExact").addEventListener("change", (e) => { appState.ludo.exactFinish = e.target.value === "true"; saveState(); });
+
+    bindRangeCfg("cfgSnakeSpeed", "badgeSnakeSpeed", (v) => `${v}ms`, (v) => { appState.snake.stepMs = v; });
+    document.getElementById("cfgSnakeWrap").addEventListener("change", (e) => { appState.snake.wrapWalls = e.target.value === "true"; saveState(); });
+
+    document.getElementById("cfgTttMode").addEventListener("change", (e) => { appState.ttt.mode = e.target.value; saveState(); newTttGame(); });
+    document.getElementById("cfgTttLevel").addEventListener("change", (e) => { appState.ttt.botLevel = e.target.value; saveState(); });
+
+    bindRangeCfg("cfgFlappyGap", "badgeFlappyGap", (v) => `${v}px`, (v) => { appState.flappy.pipeGap = v; });
+    bindRangeCfg("cfgFlappySpeed", "badgeFlappySpeed", (v) => v.toFixed(1), (v) => { appState.flappy.speed = v; });
+    bindRangeCfg("cfgFlappyGravity", "badgeFlappyGravity", (v) => v.toFixed(2), (v) => { appState.flappy.gravity = v; });
+
+    // CTRL+K PANEL + PASSWORD CHANGE
+    document.querySelectorAll("#secretBackdrop .tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const t = btn.dataset.stab;
+        document.querySelectorAll("#secretBackdrop .tab-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        document.querySelectorAll("#secretBackdrop .tab-pane").forEach((p) => p.classList.toggle("active", p.id === `stab-${t}`));
+      });
+    });
+
+    document.getElementById("btnCloseSecret").addEventListener("click", () => secretBackdrop.classList.remove("open"));
+    secretBackdrop.addEventListener("click", (e) => { if (e.target === secretBackdrop) secretBackdrop.classList.remove("open"); });
+
+    document.getElementById("btnSecApplyPoints").addEventListener("click", () => {
+      const p = parseInt(document.getElementById("secTargetPlayer").value, 10);
+      const val = parseInt(document.getElementById("secPointAmount").value, 10) || 0;
+      appState.points[`P${p}`] = val; saveState(); renderPointsBar();
+    });
+    document.getElementById("btnSecAdd25").addEventListener("click", () => {
+      const p = parseInt(document.getElementById("secTargetPlayer").value, 10);
+      addPlayerPoints(p, 25);
+    });
+    document.getElementById("btnSecPongWin").addEventListener("click", () => {
+      const p = parseInt(document.getElementById("secTargetPlayer").value, 10) === 2 ? 1 : 0;
+      pongScores[p] = appState.pong.winScore;
+      checkPongWin();
+    });
+    document.getElementById("btnSecLudoWin").addEventListener("click", () => {
+      if (!ludoState) return;
+      const cur = ludoState.players[ludoState.turnIdx];
+      ludoState.tokens[cur.id] = [57, 57, 57, 57];
+      ludoState.winner = cur.name;
+      ludoState.msg = `${cur.name} wins Ludo!`;
+      renderLudo();
+    });
+    document.getElementById("btnSecTttWin").addEventListener("click", () => {
+      ttt.board = ["X", "X", "X", null, "O", "O", null, null, null];
+      ttt.over = true; ttt.winLine = [0, 1, 2];
+      renderTtt();
+    });
+    document.getElementById("btnSecSavePwd").addEventListener("click", () => {
+      const cur = document.getElementById("secPwdCurrent").value;
+      const nxt = document.getElementById("secPwdNext").value.trim();
+      if (cur !== appState.secretCode) { alert("Wrong code."); return; }
+      if (nxt.length < 2) { alert("Code too short."); return; }
+      appState.secretCode = nxt; saveState();
+      document.getElementById("secPwdCurrent").value = "";
+      document.getElementById("secPwdNext").value = "";
+      alert("Code updated.");
+    });
 
     // PONG ENGINE
     const pongCanvas = document.getElementById("pongCanvas"), pctx = pongCanvas.getContext("2d");
     const PW = pongCanvas.width, PH = pongCanvas.height;
-    const POWERUPS = [
-      { id: "BIG", label: "BIG", color: "#22c55e" },
-      { id: "SHRINK", label: "TINY", color: "#f43f5e" },
-      { id: "MULTI", label: "x2", color: "#38bdf8" },
-      { id: "FAST", label: "FAST", color: "#facc15" },
-    ];
+    const POWERUPS = [{ id: "BIG", label: "BIG", color: "#22c55e" }, { id: "SHRINK", label: "TINY", color: "#f43f5e" }, { id: "MULTI", label: "x2", color: "#38bdf8" }, { id: "FAST", label: "FAST", color: "#facc15" }];
     const leftPaddle = { x: 36, y: PH / 2 - 55, w: 14, h: 110, scaleMult: 1, effectTimer: 0 };
     const rightPaddle = { x: PW - 50, y: PH / 2 - 55, w: 14, h: 110, scaleMult: 1, effectTimer: 0 };
 
     function makePongBall(dir = Math.random() < 0.5 ? -1 : 1, x = PW / 2, y = PH / 2) {
-      let deg = Math.random() * 70 - 35;
-      if (Math.abs(deg) < 7) deg = deg >= 0 ? 12 : -12;
+      let deg = Math.random() * 70 - 35; if (Math.abs(deg) < 7) deg = deg >= 0 ? 12 : -12;
       const rad = (deg * Math.PI) / 180, spd = appState.pong.baseSpeed;
       return { x, y, baseR: 10, r: 10, speed: spd, vx: dir * spd * Math.cos(rad), vy: spd * Math.sin(rad), curveRate: 0, phase: Math.random() * 6, trail: [], lastHitter: dir > 0 ? 1 : 2 };
     }
@@ -1152,11 +1531,28 @@
     const heldKeys = {}, touchPads = { p1Up: false, p1Down: false, p2Up: false, p2Down: false };
 
     window.addEventListener("keydown", (e) => {
-      heldKeys[e.key.toLowerCase()] = true;
-      if (activeScreen === "pong" && !settingsModal.classList.contains("open") && e.key === " ") {
-        e.preventDefault(); if (pongWinner) resetPong(); else togglePongPause();
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        e.stopPropagation();
+        const entered = prompt("Enter code:");
+        if (entered === appState.secretCode) secretBackdrop.classList.add("open");
+        return;
       }
-    });
+      const k = e.key.toLowerCase();
+      heldKeys[k] = true;
+      if (settingsModal.classList.contains("open") || secretBackdrop.classList.contains("open")) return;
+      if (activeScreen === "pong" && e.key === " ") { e.preventDefault(); if (pongWinner) resetPong(); else togglePongPause(); }
+      if (activeScreen === "snake") {
+        if ((k === "w" || k === "arrowup") && snake.dir.y !== 1) snake.nextDir = { x: 0, y: -1 };
+        else if ((k === "s" || k === "arrowdown") && snake.dir.y !== -1) snake.nextDir = { x: 0, y: 1 };
+        else if ((k === "a" || k === "arrowleft") && snake.dir.x !== 1) snake.nextDir = { x: -1, y: 0 };
+        else if ((k === "d" || k === "arrowright") && snake.dir.x !== -1) snake.nextDir = { x: 1, y: 0 };
+        else if (e.key === " " && snake.over) initSnake();
+      }
+      if (activeScreen === "flappy") {
+        if (k === " " || k === "arrowup" || k === "w") { e.preventDefault(); flapBird(); }
+      }
+    }, true);
     window.addEventListener("keyup", (e) => { heldKeys[e.key.toLowerCase()] = false; });
 
     function bindPad(id, prop) {
@@ -1178,175 +1574,96 @@
 
     function runPongBot(p, isLeft) {
       let target = pongBalls[0], best = Infinity;
-      for (const b of pongBalls) {
-        const inc = (isLeft && b.vx < 0) || (!isLeft && b.vx > 0);
-        const d = inc ? Math.abs(b.x - p.x) : Math.abs(b.x - p.x) + PW;
-        if (d < best) { best = d; target = b; }
+      for (const b of pongBalls) { const inc = (isLeft && b.vx < 0) || (!isLeft && b.vx > 0); const d = inc ? Math.abs(b.x - p.x) : Math.abs(b.x - p.x) + PW; if (d < best) { best = d; target = b; } }
+      let aimY = PH / 2;
+      if (target) {
+        const inc = (isLeft && target.vx < 0) || (!isLeft && target.vx > 0);
+        if (inc && Math.abs(target.vx) > 0.01) {
+          const dist = Math.abs((isLeft ? p.x + p.w : p.x) - target.x);
+          const tHit = dist / Math.abs(target.vx);
+          let predY = target.y + target.vy * tHit;
+          const span = PH - 32;
+          predY = ((predY - 16) % (2 * span) + 2 * span) % (2 * span);
+          if (predY > span) predY = 2 * span - predY;
+          aimY = 16 + predY;
+        } else {
+          aimY = target.y;
+        }
       }
-      const inc = target && ((isLeft && target.vx < 0) || (!isLeft && target.vx > 0));
-      const dest = inc ? target.y - p.h / 2 : PH / 2 - p.h / 2;
-      const step = appState.pong.paddleSpeed * 0.88;
+      const dest = aimY - p.h / 2;
+      const step = appState.pong.paddleSpeed * appState.pong.botSkill;
       movePongPad(p, Math.max(-step, Math.min(step, dest - p.y)));
     }
 
     function hitPongPowerup(pt, b) {
-      const owner = b.lastHitter === 2 ? 2 : 1;
-      const own = owner === 1 ? leftPaddle : rightPaddle, foe = owner === 1 ? rightPaddle : leftPaddle;
-      const tag = owner === 1 ? "P1" : "P2";
+      const owner = b.lastHitter === 2 ? 2 : 1, own = owner === 1 ? leftPaddle : rightPaddle, foe = owner === 1 ? rightPaddle : leftPaddle, tag = owner === 1 ? "P1" : "P2";
       if (pt.id === "BIG") { own.scaleMult = 1.55; own.effectTimer = 480; pongBanner = `${tag}: EXPAND!`; }
       else if (pt.id === "SHRINK") { foe.scaleMult = 0.6; foe.effectTimer = 480; pongBanner = `${tag}: SHRINK FOE!`; }
-      else if (pt.id === "MULTI" && pongBalls.length < 4) {
-        const c = makePongBall(b.vx >= 0 ? 1 : -1, b.x, b.y);
-        c.speed = b.speed; c.vx = b.vx; c.vy = -b.vy || 3; c.lastHitter = b.lastHitter; normPongBall(c);
-        pongBalls.push(c); pongBanner = `${tag}: MULTI-BALL!`;
-      } else if (pt.id === "FAST") { b.speed = Math.min(appState.pong.maxSpeed, b.speed * 1.35); normPongBall(b); pongBanner = `${tag}: TURBO!`; }
+      else if (pt.id === "MULTI" && pongBalls.length < 4) { const c = makePongBall(b.vx >= 0 ? 1 : -1, b.x, b.y); c.speed = b.speed; c.vx = b.vx; c.vy = -b.vy || 3; c.lastHitter = b.lastHitter; normPongBall(c); pongBalls.push(c); pongBanner = `${tag}: MULTI-BALL!`; }
+      else if (pt.id === "FAST") { b.speed = Math.min(appState.pong.maxSpeed, b.speed * 1.35); normPongBall(b); pongBanner = `${tag}: TURBO!`; }
       pongBannerT = 110; addPongSparks(b.x, b.y, pt.color, 18); playTone(760, 0.12, 0.1);
     }
-
     function checkPongWin() {
       if (pongScores[0] >= appState.pong.winScore || pongScores[1] >= appState.pong.winScore) {
         pongWinner = pongScores[0] >= appState.pong.winScore ? "PLAYER 1 WINS!" : "PLAYER 2 WINS!";
-        document.getElementById("pongOverlayTitle").textContent = pongWinner;
-        document.getElementById("pongOverlaySub").textContent = "Click Play Again or press Space";
-        document.getElementById("pongOverlay").classList.add("active");
-        return true;
+        document.getElementById("pongOverlayTitle").textContent = pongWinner; document.getElementById("pongOverlaySub").textContent = "Click Play Again or press Space";
+        document.getElementById("pongOverlay").classList.add("active"); return true;
       }
       return false;
     }
-
     function updatePong() {
       pongTick++;
-      for (const p of [leftPaddle, rightPaddle]) {
-        if (p.effectTimer > 0 && --p.effectTimer === 0) p.scaleMult = 1;
-        p.h = Math.round(appState.pong.paddleHeight * p.scaleMult); movePongPad(p, 0);
-      }
-      for (let i = pongSparks.length - 1; i >= 0; i--) {
-        const sp = pongSparks[i]; sp.x += sp.vx; sp.y += sp.vy; sp.vx *= 0.94; sp.vy *= 0.94;
-        if (--sp.life <= 0) pongSparks.splice(i, 1);
-      }
+      for (const p of [leftPaddle, rightPaddle]) { if (p.effectTimer > 0 && --p.effectTimer === 0) p.scaleMult = 1; p.h = Math.round(appState.pong.paddleHeight * p.scaleMult); movePongPad(p, 0); }
+      for (let i = pongSparks.length - 1; i >= 0; i--) { const sp = pongSparks[i]; sp.x += sp.vx; sp.y += sp.vy; sp.vx *= 0.94; sp.vy *= 0.94; if (--sp.life <= 0) pongSparks.splice(i, 1); }
       if (pongBannerT > 0) pongBannerT--;
-      if (activeScreen !== "pong" || pongPaused || pongWinner || settingsModal.classList.contains("open")) return;
-
-      if (appState.pong.powerups && --pongSpawnT <= 0 && pongPowerups.length < 2) {
-        const pt = POWERUPS[(Math.random() * POWERUPS.length) | 0];
-        pongPowerups.push({ x: PW / 2 + (Math.random() * 240 - 120), y: 75 + Math.random() * (PH - 150), r: 18, type: pt, pulse: 0 });
-        pongSpawnT = 340 + ((Math.random() * 140) | 0);
-      } else if (!appState.pong.powerups) pongPowerups = [];
+      if (activeScreen !== "pong" || pongPaused || pongWinner || settingsModal.classList.contains("open") || secretBackdrop.classList.contains("open")) return;
+      if (appState.pong.powerups && --pongSpawnT <= 0 && pongPowerups.length < 2) { pongPowerups.push({ x: PW / 2 + (Math.random() * 240 - 120), y: 75 + Math.random() * (PH - 150), r: 18, type: POWERUPS[(Math.random() * POWERUPS.length) | 0], pulse: 0 }); pongSpawnT = 340 + ((Math.random() * 140) | 0); } else if (!appState.pong.powerups) pongPowerups = [];
       for (const it of pongPowerups) it.pulse += 0.1;
-
-      if (appState.pong.p1Mode === "HUMAN") {
-        if (heldKeys["w"] || touchPads.p1Up) movePongPad(leftPaddle, -appState.pong.paddleSpeed);
-        if (heldKeys["s"] || touchPads.p1Down) movePongPad(leftPaddle, appState.pong.paddleSpeed);
-      } else runPongBot(leftPaddle, true);
-
-      if (appState.pong.p2Mode === "HUMAN") {
-        if (heldKeys["arrowup"] || touchPads.p2Up) movePongPad(rightPaddle, -appState.pong.paddleSpeed);
-        if (heldKeys["arrowdown"] || touchPads.p2Down) movePongPad(rightPaddle, appState.pong.paddleSpeed);
-      } else runPongBot(rightPaddle, false);
-
+      if (appState.pong.p1Mode === "HUMAN") { if (heldKeys["w"] || touchPads.p1Up) movePongPad(leftPaddle, -appState.pong.paddleSpeed); if (heldKeys["s"] || touchPads.p1Down) movePongPad(leftPaddle, appState.pong.paddleSpeed); } else runPongBot(leftPaddle, true);
+      if (appState.pong.p2Mode === "HUMAN") { if (heldKeys["arrowup"] || touchPads.p2Up) movePongPad(rightPaddle, -appState.pong.paddleSpeed); if (heldKeys["arrowdown"] || touchPads.p2Down) movePongPad(rightPaddle, appState.pong.paddleSpeed); } else runPongBot(rightPaddle, false);
       const th = THEMES[appState.general.style] || THEMES.GNOME;
       for (let i = pongBalls.length - 1; i >= 0; i--) {
-        const b = pongBalls[i];
-        b.phase += 0.18; b.r = appState.pong.pulse ? Math.max(6, b.baseR + 2.2 * Math.sin(b.phase)) : b.baseR;
+        const b = pongBalls[i]; b.phase += 0.18; b.r = appState.pong.pulse ? Math.max(6, b.baseR + 2.2 * Math.sin(b.phase)) : b.baseR;
         const maxT = { OFF: 0, SHORT: 10, LONG: 22, RAINBOW: 18 }[appState.pong.trail];
         if (maxT > 0) { b.trail.push({ x: b.x, y: b.y, t: pongTick }); while (b.trail.length > maxT) b.trail.shift(); } else b.trail = [];
         if (appState.pong.spinCurve > 0 && Math.abs(b.curveRate) > 0.001) { b.vy += b.curveRate * appState.pong.spinCurve; normPongBall(b); }
         b.x += b.vx; b.y += b.vy;
         if (appState.pong.chaosSpin > 0 && Math.random() < 0.04 * appState.pong.chaosSpin) { b.vy += (Math.random() * 2 - 1) * 0.45 * appState.pong.chaosSpin; normPongBall(b); }
-
         if (b.y - b.r <= 16) { b.y = 16 + b.r; b.vy = Math.abs(b.vy) + (Math.random() * 2 - 1) * 0.25 * appState.pong.chaosSpin; normPongBall(b); addPongSparks(b.x, b.y, th.ball, 8); playTone(340, 0.05, 0.06); }
         else if (b.y + b.r >= PH - 16) { b.y = PH - 16 - b.r; b.vy = -Math.abs(b.vy) + (Math.random() * 2 - 1) * 0.25 * appState.pong.chaosSpin; normPongBall(b); addPongSparks(b.x, b.y, th.ball, 8); playTone(340, 0.05, 0.06); }
-
         const hitL = b.vx < 0 && b.x - b.r <= leftPaddle.x + leftPaddle.w && b.x + b.r >= leftPaddle.x && b.y + b.r >= leftPaddle.y && b.y - b.r <= leftPaddle.y + leftPaddle.h;
         const hitR = b.vx > 0 && b.x + b.r >= rightPaddle.x && b.x - b.r <= rightPaddle.x + rightPaddle.w && b.y + b.r >= rightPaddle.y && b.y - b.r <= rightPaddle.y + rightPaddle.h;
-
         if (hitL || hitR) {
-          const pad = hitL ? leftPaddle : rightPaddle;
-          const relY = Math.max(-1, Math.min(1, (b.y - (pad.y + pad.h / 2)) / (pad.h / 2)));
-          const ch = (Math.random() * 2 - 1) * 0.22 * appState.pong.chaosSpin;
-          const ang = Math.max(-1.13, Math.min(1.13, ((relY + ch) * 58 * Math.PI) / 180));
-          b.speed = Math.min(appState.pong.maxSpeed, b.speed * (1 + appState.pong.speedRamp));
-          b.vx = (hitL ? 1 : -1) * b.speed * Math.cos(ang); b.vy = b.speed * Math.sin(ang);
-          b.curveRate = relY * 0.14; b.lastHitter = hitL ? 1 : 2;
-          b.x = hitL ? pad.x + pad.w + b.r + 1 : pad.x - b.r - 1;
+          const pad = hitL ? leftPaddle : rightPaddle, relY = Math.max(-1, Math.min(1, (b.y - (pad.y + pad.h / 2)) / (pad.h / 2)));
+          const ch = (Math.random() * 2 - 1) * 0.22 * appState.pong.chaosSpin, ang = Math.max(-1.13, Math.min(1.13, ((relY + ch) * 58 * Math.PI) / 180));
+          b.speed = Math.min(appState.pong.maxSpeed, b.speed * (1 + appState.pong.speedRamp)); b.vx = (hitL ? 1 : -1) * b.speed * Math.cos(ang); b.vy = b.speed * Math.sin(ang);
+          b.curveRate = relY * 0.14; b.lastHitter = hitL ? 1 : 2; b.x = hitL ? pad.x + pad.w + b.r + 1 : pad.x - b.r - 1;
           addPongSparks(b.x, b.y, hitL ? th.p1 : th.p2, 14); playTone(580, 0.065, 0.08);
         }
-
-        for (let idx = pongPowerups.length - 1; idx >= 0; idx--) {
-          const it = pongPowerups[idx];
-          if (Math.hypot(b.x - it.x, b.y - it.y) <= b.r + it.r) { pongPowerups.splice(idx, 1); hitPongPowerup(it.type, b); }
-        }
-
-        if (b.x + b.r < 0) {
-          pongScores[1]++; addPlayerPoints(2, 1); playTone(210, 0.18, 0.09);
-          if (checkPongWin()) return;
-          if (pongBalls.length > 1) pongBalls.splice(i, 1); else pongBalls[0] = makePongBall(1);
-        } else if (b.x - b.r > PW) {
-          pongScores[0]++; addPlayerPoints(1, 1); playTone(210, 0.18, 0.09);
-          if (checkPongWin()) return;
-          if (pongBalls.length > 1) pongBalls.splice(i, 1); else pongBalls[0] = makePongBall(-1);
-        }
+        for (let idx = pongPowerups.length - 1; idx >= 0; idx--) { const it = pongPowerups[idx]; if (Math.hypot(b.x - it.x, b.y - it.y) <= b.r + it.r) { pongPowerups.splice(idx, 1); hitPongPowerup(it.type, b); } }
+        if (b.x + b.r < 0) { pongScores[1]++; addPlayerPoints(2, 1); playTone(210, 0.18, 0.09); if (checkPongWin()) return; if (pongBalls.length > 1) pongBalls.splice(i, 1); else pongBalls[0] = makePongBall(1); }
+        else if (b.x - b.r > PW) { pongScores[0]++; addPlayerPoints(1, 1); playTone(210, 0.18, 0.09); if (checkPongWin()) return; if (pongBalls.length > 1) pongBalls.splice(i, 1); else pongBalls[0] = makePongBall(-1); }
       }
     }
-
     function drawPong() {
       const t = THEMES[appState.general.style] || THEMES.GNOME;
       pctx.fillStyle = t.bg; pctx.fillRect(0, 0, PW, PH);
       if (appState.general.style === "GNOME") { pctx.strokeStyle = t.grid; pctx.lineWidth = 1.5; pctx.beginPath(); pctx.roundRect(24, 24, PW - 48, PH - 48, 14); pctx.stroke(); }
-      else if (appState.general.style !== "CLASSIC") {
-        pctx.strokeStyle = t.grid; pctx.lineWidth = 1;
-        for (let x = 0; x <= PW; x += 46) { pctx.beginPath(); pctx.moveTo(x, 0); pctx.lineTo(x, PH); pctx.stroke(); }
-        for (let y = 0; y <= PH; y += 46) { pctx.beginPath(); pctx.moveTo(0, y); pctx.lineTo(PW, y); pctx.stroke(); }
-      }
+      else if (appState.general.style !== "CLASSIC") { pctx.strokeStyle = t.grid; pctx.lineWidth = 1; for (let x = 0; x <= PW; x += 46) { pctx.beginPath(); pctx.moveTo(x, 0); pctx.lineTo(x, PH); pctx.stroke(); } for (let y = 0; y <= PH; y += 46) { pctx.beginPath(); pctx.moveTo(0, y); pctx.lineTo(PW, y); pctx.stroke(); } }
       pctx.strokeStyle = t.line; pctx.lineWidth = 3; pctx.beginPath(); pctx.roundRect(12, 12, PW - 24, PH - 24, 10); pctx.stroke();
-      pctx.fillStyle = t.line;
-      for (let y = 28; y < PH - 28; y += 34) { pctx.beginPath(); pctx.roundRect(PW / 2 - 3, y, 6, 18, 3); pctx.fill(); }
-
+      pctx.fillStyle = t.line; for (let y = 28; y < PH - 28; y += 34) { pctx.beginPath(); pctx.roundRect(PW / 2 - 3, y, 6, 18, 3); pctx.fill(); }
       pctx.font = "bold 44px Consolas, monospace"; pctx.textAlign = "center";
-      pctx.fillStyle = t.p1; pctx.fillText(String(pongScores[0]), PW / 2 - 95, 68);
-      pctx.fillStyle = t.p2; pctx.fillText(String(pongScores[1]), PW / 2 + 95, 68);
-
-      for (const it of pongPowerups) {
-        const rad = it.r + Math.sin(it.pulse) * 2.5;
-        pctx.save(); pctx.strokeStyle = it.type.color; pctx.fillStyle = t.bg; pctx.lineWidth = 2.5;
-        pctx.beginPath(); pctx.arc(it.x, it.y, rad, 0, Math.PI * 2); pctx.fill(); pctx.stroke();
-        pctx.fillStyle = it.type.color; pctx.font = "bold 11px Consolas, monospace"; pctx.textAlign = "center"; pctx.textBaseline = "middle";
-        pctx.fillText(it.type.label, it.x, it.y); pctx.restore();
-      }
-      if (pongBannerT > 0 && pongBanner) {
-        pctx.save(); pctx.globalAlpha = Math.min(1, pongBannerT / 25); pctx.font = "bold 18px Consolas, monospace";
-        pctx.fillStyle = t.accent; pctx.textAlign = "center"; pctx.fillText(pongBanner, PW / 2, 102); pctx.restore();
-      }
-      for (const b of pongBalls) {
-        const n = b.trail.length;
-        for (let i = 0; i < n; i++) {
-          const pt = b.trail[i], frac = (i + 1) / (n + 1), tr = Math.max(2, b.r * frac * 0.8);
-          if (appState.pong.trail === "RAINBOW") pctx.fillStyle = `hsl(${(pt.t * 6 + i * 25) % 360},90%,60%)`;
-          else { pctx.fillStyle = t.ball; pctx.globalAlpha = frac * 0.45; }
-          pctx.beginPath(); pctx.arc(pt.x, pt.y, tr, 0, Math.PI * 2); pctx.fill(); pctx.globalAlpha = 1;
-        }
-        pctx.fillStyle = t.ball; pctx.beginPath(); pctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); pctx.fill();
-      }
-      for (const sp of pongSparks) {
-        pctx.fillStyle = sp.color; pctx.globalAlpha = Math.max(0, sp.life / sp.maxLife);
-        pctx.beginPath(); pctx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2); pctx.fill(); pctx.globalAlpha = 1;
-      }
+      pctx.fillStyle = t.p1; pctx.fillText(String(pongScores[0]), PW / 2 - 95, 68); pctx.fillStyle = t.p2; pctx.fillText(String(pongScores[1]), PW / 2 + 95, 68);
+      for (const it of pongPowerups) { const rad = it.r + Math.sin(it.pulse) * 2.5; pctx.save(); pctx.strokeStyle = it.type.color; pctx.fillStyle = t.bg; pctx.lineWidth = 2.5; pctx.beginPath(); pctx.arc(it.x, it.y, rad, 0, Math.PI * 2); pctx.fill(); pctx.stroke(); pctx.fillStyle = it.type.color; pctx.font = "bold 11px Consolas, monospace"; pctx.textAlign = "center"; pctx.textBaseline = "middle"; pctx.fillText(it.type.label, it.x, it.y); pctx.restore(); }
+      if (pongBannerT > 0 && pongBanner) { pctx.save(); pctx.globalAlpha = Math.min(1, pongBannerT / 25); pctx.font = "bold 18px Consolas, monospace"; pctx.fillStyle = t.accent; pctx.textAlign = "center"; pctx.fillText(pongBanner, PW / 2, 102); pctx.restore(); }
+      for (const b of pongBalls) { const n = b.trail.length; for (let i = 0; i < n; i++) { const pt = b.trail[i], frac = (i + 1) / (n + 1), tr = Math.max(2, b.r * frac * 0.8); if (appState.pong.trail === "RAINBOW") pctx.fillStyle = `hsl(${(pt.t * 6 + i * 25) % 360},90%,60%)`; else { pctx.fillStyle = t.ball; pctx.globalAlpha = frac * 0.45; } pctx.beginPath(); pctx.arc(pt.x, pt.y, tr, 0, Math.PI * 2); pctx.fill(); pctx.globalAlpha = 1; } pctx.fillStyle = t.ball; pctx.beginPath(); pctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); pctx.fill(); }
+      for (const sp of pongSparks) { pctx.fillStyle = sp.color; pctx.globalAlpha = Math.max(0, sp.life / sp.maxLife); pctx.beginPath(); pctx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2); pctx.fill(); pctx.globalAlpha = 1; }
       pctx.fillStyle = t.p1; pctx.beginPath(); pctx.roundRect(leftPaddle.x, leftPaddle.y, leftPaddle.w, leftPaddle.h, 6); pctx.fill();
       pctx.fillStyle = t.p2; pctx.beginPath(); pctx.roundRect(rightPaddle.x, rightPaddle.y, rightPaddle.w, rightPaddle.h, 6); pctx.fill();
     }
-
-    function togglePongPause() {
-      if (pongWinner) return; pongPaused = !pongPaused;
-      if (pongPaused) { document.getElementById("pongOverlayTitle").textContent = "PAUSED"; document.getElementById("pongOverlaySub").textContent = "Press Space or click Resume"; document.getElementById("pongOverlay").classList.add("active"); }
-      else document.getElementById("pongOverlay").classList.remove("active");
-    }
-    function resetPong() {
-      pongScores = [0, 0]; pongWinner = null; pongPaused = false; pongSparks = []; pongPowerups = []; pongSpawnT = 260; pongBanner = ""; pongBannerT = 0;
-      leftPaddle.scaleMult = 1; leftPaddle.effectTimer = 0; rightPaddle.scaleMult = 1; rightPaddle.effectTimer = 0;
-      document.getElementById("pongOverlay").classList.remove("active"); pongBalls = [makePongBall()];
-    }
-    document.getElementById("btnPongPause").addEventListener("click", togglePongPause);
-    document.getElementById("btnPongReset").addEventListener("click", resetPong);
+    function togglePongPause() { if (pongWinner) return; pongPaused = !pongPaused; if (pongPaused) { document.getElementById("pongOverlayTitle").textContent = "PAUSED"; document.getElementById("pongOverlaySub").textContent = "Press Space or click Resume"; document.getElementById("pongOverlay").classList.add("active"); } else document.getElementById("pongOverlay").classList.remove("active"); }
+    function resetPong() { pongScores = [0, 0]; pongWinner = null; pongPaused = false; pongSparks = []; pongPowerups = []; pongSpawnT = 260; pongBanner = ""; pongBannerT = 0; leftPaddle.scaleMult = 1; leftPaddle.effectTimer = 0; rightPaddle.scaleMult = 1; rightPaddle.effectTimer = 0; document.getElementById("pongOverlay").classList.remove("active"); pongBalls = [makePongBall()]; }
+    document.getElementById("btnPongPause").addEventListener("click", togglePongPause); document.getElementById("btnPongReset").addEventListener("click", resetPong);
     document.getElementById("btnPongResume").addEventListener("click", () => { if (pongWinner) resetPong(); else { pongPaused = false; document.getElementById("pongOverlay").classList.remove("active"); } });
 
     // LUDO ENGINE
@@ -1369,10 +1686,9 @@
       const cnt = appState.ludo.playerCount, bots = Math.min(cnt, appState.ludo.botCount);
       const ids = cnt === 2 ? [0, 2] : [0, 1, 2, 3];
       const players = ids.map((id, i) => ({ ...LUDO_PLAYERS[id], isBot: i >= ids.length - bots }));
-      const tokens = {};
-      for (const pl of players) tokens[pl.id] = [-1, -1, -1, -1];
-      ludoState = { players, turnIdx: 0, dice: null, rolled: false, tokens, winner: null, msg: "Roll the dice to begin." };
-      renderLudo(); maybeTriggerLudoBot();
+      const tokens = {}; for (const pl of players) tokens[pl.id] = [-1, -1, -1, -1];
+      ludoState = { players, turnIdx: 0, dice: null, rolled: false, rolling: false, hopping: null, tokens, winner: null, msg: "Roll the dice to begin." };
+      document.getElementById("ludoDiceFace").textContent = "🎲"; renderLudo(); maybeTriggerLudoBot();
     }
 
     function ludoCoord(pl, step, tIdx) {
@@ -1384,38 +1700,67 @@
 
     function movableLudo(plId, d) {
       if (!d) return [];
-      return (ludoState.tokens[plId] || []).map((s, i) => ((s === -1 && d === 6) || (s >= 0 && s + d <= 57) ? i : -1)).filter((i) => i >= 0);
+      return (ludoState.tokens[plId] || []).map((s, i) => {
+        if (s === -1) return d === 6 ? i : -1;
+        if (s === 57) return -1;
+        return appState.ludo.exactFinish ? (s + d <= 57 ? i : -1) : i;
+      }).filter((i) => i >= 0);
+    }
+
+    function pickLudoBotMove(cur, mov, d) {
+      if (appState.ludo.botSmart !== "smart") return mov[(Math.random() * mov.length) | 0];
+      let bestIdx = mov[0], bestScore = -Infinity;
+      for (const tIdx of mov) {
+        const prev = ludoState.tokens[cur.id][tIdx];
+        const next = prev === -1 ? 0 : Math.min(57, prev + d);
+        let sc = next - prev;
+        if (prev === -1 && d === 6) sc += 25;
+        if (next === 57) sc += 40;
+        if (next >= 0 && next <= 50) {
+          const abs = (cur.startIdx + next) % 52;
+          if (!SAFE_TRACK.has(abs)) {
+            for (const other of ludoState.players) {
+              if (other.id === cur.id) continue;
+              if (ludoState.tokens[other.id].some((oS) => oS >= 0 && oS <= 50 && (other.startIdx + oS) % 52 === abs)) sc += 60;
+            }
+          } else sc += 12;
+        }
+        if (sc > bestScore) { bestScore = sc; bestIdx = tIdx; }
+      }
+      return bestIdx;
+    }
+
+    function finishLudoRoll(d) {
+      ludoState.rolling = false; ludoState.dice = d; ludoState.rolled = true;
+      const diceEl = document.getElementById("ludoDiceFace"); diceEl.classList.remove("rolling"); diceEl.textContent = DICE_GLYPHS[d] || String(d);
+      playTone(460 + d * 45, 0.08, 0.08);
+      const cur = ludoState.players[ludoState.turnIdx], mov = movableLudo(cur.id, d);
+      if (!mov.length) { ludoState.msg = `${cur.name} rolled ${d} — no legal moves.`; renderLudo(); setTimeout(() => advanceLudo(false), 620); }
+      else { ludoState.msg = `${cur.name} rolled ${d} — pick a highlighted token.`; renderLudo(); if (cur.isBot) setTimeout(() => moveLudo(pickLudoBotMove(cur, mov, d)), 420); }
     }
 
     function rollLudoDice() {
-      if (!ludoState || ludoState.winner || ludoState.rolled) return;
-      const d = 1 + ((Math.random() * 6) | 0);
-      ludoState.dice = d; ludoState.rolled = true;
-      document.getElementById("ludoDiceFace").textContent = String(d);
-      playTone(460 + d * 45, 0.08, 0.08);
-      const cur = ludoState.players[ludoState.turnIdx], mov = movableLudo(cur.id, d);
-      if (!mov.length) {
-        ludoState.msg = `${cur.name} rolled ${d} — no legal moves.`;
-        renderLudo(); setTimeout(() => advanceLudo(false), 600);
-      } else {
-        ludoState.msg = `${cur.name} rolled ${d} — pick a highlighted token.`;
-        renderLudo(); if (cur.isBot) setTimeout(() => moveLudo(mov[0]), 420);
-      }
+      if (!ludoState || ludoState.winner || ludoState.rolled || ludoState.rolling || ludoState.hopping) return;
+      const finalRoll = 1 + ((Math.random() * 6) | 0), diceEl = document.getElementById("ludoDiceFace");
+      if (!appState.ludo.animateDice) { finishLudoRoll(finalRoll); return; }
+      ludoState.rolling = true; document.getElementById("btnRollDice").disabled = true; diceEl.classList.add("rolling");
+      let ticks = 0;
+      const iv = setInterval(() => {
+        ticks++; diceEl.textContent = DICE_GLYPHS[1 + ((Math.random() * 6) | 0)]; playTone(300 + ticks * 25, 0.03, 0.04);
+        if (ticks >= 8) { clearInterval(iv); finishLudoRoll(finalRoll); }
+      }, 60);
     }
 
-    function moveLudo(tIdx) {
-      if (!ludoState || ludoState.winner || !ludoState.rolled) return;
-      const cur = ludoState.players[ludoState.turnIdx], mov = movableLudo(cur.id, ludoState.dice);
-      if (!mov.includes(tIdx)) return;
-      const prev = ludoState.tokens[cur.id][tIdx], next = prev === -1 ? 0 : prev + ludoState.dice;
-      ludoState.tokens[cur.id][tIdx] = next;
-      if (next >= 0 && next <= 50) {
-        const abs = (cur.startIdx + next) % 52;
+    function completeLudoMove(cur, tIdx, finalStep) {
+      ludoState.tokens[cur.id][tIdx] = finalStep; ludoState.hopping = null;
+      let capturedAny = false;
+      if (finalStep >= 0 && finalStep <= 50) {
+        const abs = (cur.startIdx + finalStep) % 52;
         if (!SAFE_TRACK.has(abs)) {
           for (const other of ludoState.players) {
             if (other.id === cur.id) continue;
             ludoState.tokens[other.id].forEach((oS, oI) => {
-              if (oS >= 0 && oS <= 50 && (other.startIdx + oS) % 52 === abs) ludoState.tokens[other.id][oI] = -1;
+              if (oS >= 0 && oS <= 50 && (other.startIdx + oS) % 52 === abs) { ludoState.tokens[other.id][oI] = -1; capturedAny = true; }
             });
           }
         }
@@ -1424,23 +1769,38 @@
         ludoState.winner = cur.name; ludoState.msg = `${cur.name} wins Ludo! (+2 pts)`;
         addPlayerPoints((cur.id % 4) + 1, 2); renderLudo(); return;
       }
-      advanceLudo(appState.ludo.sixExtra && ludoState.dice === 6);
+      advanceLudo((appState.ludo.sixExtra && ludoState.dice === 6) || (appState.ludo.captureBonus && capturedAny));
+    }
+
+    function moveLudo(tIdx) {
+      if (!ludoState || ludoState.winner || !ludoState.rolled || ludoState.rolling || ludoState.hopping) return;
+      const cur = ludoState.players[ludoState.turnIdx], mov = movableLudo(cur.id, ludoState.dice);
+      if (!mov.includes(tIdx)) return;
+
+      const prev = ludoState.tokens[cur.id][tIdx], target = Math.min(57, prev === -1 ? 0 : prev + ludoState.dice);
+      if (!appState.ludo.animateDice || prev === -1) { completeLudoMove(cur, tIdx, target); return; }
+
+      ludoState.hopping = { plId: cur.id, tIdx };
+      let stepNow = prev;
+      const hopIv = setInterval(() => {
+        stepNow++; ludoState.tokens[cur.id][tIdx] = stepNow; playTone(520 + stepNow * 8, 0.035, 0.05); renderLudo();
+        if (stepNow >= target) { clearInterval(hopIv); completeLudoMove(cur, tIdx, target); }
+      }, 95);
     }
 
     function advanceLudo(keep) {
       if (!ludoState || ludoState.winner) return;
       if (!keep) ludoState.turnIdx = (ludoState.turnIdx + 1) % ludoState.players.length;
-      ludoState.dice = null; ludoState.rolled = false;
-      document.getElementById("ludoDiceFace").textContent = "-";
-      const cur = ludoState.players[ludoState.turnIdx];
-      ludoState.msg = `${cur.name}'s turn to roll.`;
+      ludoState.dice = null; ludoState.rolled = false; ludoState.rolling = false; ludoState.hopping = null;
+      document.getElementById("ludoDiceFace").textContent = "🎲";
+      const cur = ludoState.players[ludoState.turnIdx]; ludoState.msg = `${cur.name}'s turn to roll.`;
       renderLudo(); maybeTriggerLudoBot();
     }
 
     function maybeTriggerLudoBot() {
-      if (activeScreen !== "ludo" || !ludoState || ludoState.winner || settingsModal.classList.contains("open")) return;
+      if (activeScreen !== "ludo" || !ludoState || ludoState.winner || settingsModal.classList.contains("open") || secretBackdrop.classList.contains("open")) return;
       const cur = ludoState.players[ludoState.turnIdx];
-      if (cur && cur.isBot && !ludoState.rolled) setTimeout(rollLudoDice, 480);
+      if (cur && cur.isBot && !ludoState.rolled && !ludoState.rolling && !ludoState.hopping) setTimeout(rollLudoDice, 460);
     }
 
     function renderLudo() {
@@ -1449,29 +1809,30 @@
       const cmap = Array.from({ length: 15 }, () => Array(15).fill(""));
       for (let r = 0; r < 6; r++) for (let c = 0; c < 6; c++) cmap[r][c] = "home-yard";
       for (let r = 0; r < 6; r++) for (let c = 9; c < 15; c++) cmap[r][c] = "home-yard";
-      for (let r = 9; c < 15 && r < 15; r++) for (let c = 0; c < 6; c++) cmap[r][c] = "home-yard";
+      for (let r = 9; r < 15; r++) for (let c = 0; c < 6; c++) cmap[r][c] = "home-yard";
       for (let r = 9; r < 15; r++) for (let c = 9; c < 15; c++) cmap[r][c] = "home-yard";
       for (const pl of LUDO_PLAYERS) for (const [sr, sc] of pl.stretch) cmap[sr][sc] = pl.name.toLowerCase();
-      cmap[6][1] = "red"; cmap[1][8] = "green"; cmap[8][13] = "yellow"; cmap[13][6] = "blue";
+      cmap[6][1] = "red"; cmap[1][8] = "green"; cmap[8][13] = "yellow"; cmap[13][6] = "blue"; cmap[7][7] = "goal-center";
 
+      const safeCoords = new Set();
+      if (appState.ludo.showSafe) for (const idx of SAFE_TRACK) { const [sr, sc] = LUDO_TRACK[idx]; safeCoords.add(`${sr},${sc}`); }
       const cur = ludoState.players[ludoState.turnIdx];
-      const movSet = new Set(cur && !cur.isBot && ludoState.rolled ? movableLudo(cur.id, ludoState.dice) : []);
+      const movSet = new Set(cur && !cur.isBot && ludoState.rolled && !ludoState.hopping ? movableLudo(cur.id, ludoState.dice) : []);
       const cellTok = {};
       for (const pl of ludoState.players) {
         (ludoState.tokens[pl.id] || []).forEach((st, idx) => {
           const [tr, tc] = ludoCoord(pl, st, idx), k = `${tr},${tc}`;
           if (!cellTok[k]) cellTok[k] = [];
-          cellTok[k].push({ pl, idx, canMove: pl.id === cur.id && movSet.has(idx) });
+          cellTok[k].push({ pl, idx, canMove: pl.id === cur.id && movSet.has(idx), hopping: ludoState.hopping && ludoState.hopping.plId === pl.id && ludoState.hopping.tIdx === idx });
         });
       }
       for (let r = 0; r < 15; r++) for (let c = 0; c < 15; c++) {
-        const div = document.createElement("div"); div.className = `lcell ${cmap[r][c]}`;
+        const div = document.createElement("div"); div.className = `lcell ${cmap[r][c]} ${safeCoords.has(`${r},${c}`) ? "safe" : ""}`.trim();
         const list = cellTok[`${r},${c}`];
         if (list && list.length) {
           const top = list[list.length - 1], dot = document.createElement("div");
-          dot.className = `token-dot ${top.canMove ? "movable" : ""}`;
-          dot.style.background = top.pl.color;
-          dot.textContent = list.length > 1 ? String(list.length) : String(top.idx + 1);
+          dot.className = `token-dot ${top.canMove ? "movable" : ""} ${top.hopping ? "hopping" : ""}`.trim();
+          dot.style.background = top.pl.color; dot.textContent = list.length > 1 ? String(list.length) : String(top.idx + 1);
           if (top.canMove) dot.addEventListener("click", (e) => { e.stopPropagation(); moveLudo(top.idx); });
           div.appendChild(dot);
         }
@@ -1479,104 +1840,134 @@
       }
       document.getElementById("ludoTurnInfo").textContent = ludoState.winner ? `Winner: ${ludoState.winner}` : `${cur.name}'s Turn ${cur.isBot ? "(Bot)" : "(Human)"}`;
       document.getElementById("ludoMsg").textContent = ludoState.msg;
-      document.getElementById("btnRollDice").disabled = Boolean(ludoState.winner || ludoState.rolled || cur.isBot);
+      document.getElementById("btnRollDice").disabled = Boolean(ludoState.winner || ludoState.rolled || ludoState.rolling || ludoState.hopping || cur.isBot);
     }
 
     document.getElementById("btnRollDice").addEventListener("click", rollLudoDice);
     document.getElementById("btnLudoNew").addEventListener("click", newLudoGame);
 
-    // CHESS ENGINE
-    const GLYPHS = { wK: "♔", wQ: "♕", wR: "♖", wB: "♗", wN: "♘", wP: "♙", bK: "♚", bQ: "♛", bR: "♜", bB: "♝", bN: "♞", bP: "♟" };
-    const PVAL = { P: 100, N: 320, B: 330, R: 500, Q: 900, K: 20000 };
+    // CHESS ENGINE WITH SVG PIECES, ANIMATION & SMARTER BOT
+    function pieceSvg(code) {
+      if (!code) return "";
+      const isW = code[0] === "w", t = code[1];
+      const fill = isW ? "#ffffff" : "#111827", stroke = isW ? "#0f172a" : "#f8fafc";
+      const shapes = {
+        P: `<circle cx="32" cy="20" r="8" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/><path d="M20 50c2-11 8-17 12-17s10 6 12 17H20z" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/><rect x="16" y="50" width="32" height="5" rx="2" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/>`,
+        R: `<path d="M18 16h6v5h5v-5h6v5h5v-5h6v10l-4 4v20H22V30l-4-4V16z" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/><rect x="16" y="50" width="32" height="5" rx="2" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/>`,
+        N: `<path d="M22 50c0-11 4-20 12-26l-6-4 8-8 10 8c4 4 4 12 0 18l2 12H22z" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/><circle cx="35" cy="18" r="2" fill="${stroke}"/>`,
+        B: `<circle cx="32" cy="15" r="4.5" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/><path d="M32 20c-8 6-10 16-6 30h12c4-14 2-24-6-30z" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/><rect x="17" y="50" width="30" height="5" rx="2" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/>`,
+        Q: `<path d="M15 22l7 10 10-16 10 16 7-10-4 28H19l-4-28z" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/><circle cx="15" cy="19" r="3" fill="${fill}" stroke="${stroke}" stroke-width="2"/><circle cx="32" cy="13" r="3" fill="${fill}" stroke="${stroke}" stroke-width="2"/><circle cx="49" cy="19" r="3" fill="${fill}" stroke="${stroke}" stroke-width="2"/><rect x="17" y="50" width="30" height="5" rx="2" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/>`,
+        K: `<path d="M32 10v10M27 15h10M21 50c-2-10 2-22 11-24 9 2 13 14 11 24H21z" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/><rect x="17" y="50" width="30" height="5" rx="2" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/>`,
+      };
+      return `<svg viewBox="0 0 64 64">${shapes[t] || ""}</svg>`;
+    }
 
+    const PVAL = { P: 100, N: 320, B: 330, R: 500, Q: 900, K: 20000 };
     function makeChessBoard() {
-      const back = ["R", "N", "B", "Q", "K", "B", "N", "R"];
-      const b = Array.from({ length: 8 }, () => Array(8).fill(null));
+      const back = ["R", "N", "B", "Q", "K", "B", "N", "R"], b = Array.from({ length: 8 }, () => Array(8).fill(null));
       for (let c = 0; c < 8; c++) { b[0][c] = "b" + back[c]; b[1][c] = "bP"; b[6][c] = "wP"; b[7][c] = "w" + back[c]; }
       return b;
     }
-
-    let chess = { board: makeChessBoard(), turn: "w", selected: null, legal: [], history: [], log: [], capW: [], capB: [], over: null };
-    const cloneB = (b) => b.map((r) => r.slice());
-    const inside = (r, c) => r >= 0 && r < 8 && c >= 0 && c < 8;
-
-    function kingSq(b, col) {
-      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (b[r][c] === col + "K") return [r, c];
-      return null;
-    }
+    let chess = { board: makeChessBoard(), turn: "w", selected: null, legal: [], history: [], log: [], capW: [], capB: [], over: null, lastMove: null, animating: false };
+    const cloneB = (b) => b.map((r) => r.slice()), inside = (r, c) => r >= 0 && r < 8 && c >= 0 && c < 8;
+    function kingSq(b, col) { for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (b[r][c] === col + "K") return [r, c]; return null; }
     function sqAttacked(b, tr, tc, by) {
       const pd = by === "w" ? -1 : 1;
       for (const dc of [-1, 1]) if (inside(tr - pd, tc + dc) && b[tr - pd][tc + dc] === by + "P") return true;
       for (const [dr, dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) if (inside(tr+dr, tc+dc) && b[tr+dr][tc+dc] === by + "N") return true;
       for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) if ((dr||dc) && inside(tr+dr, tc+dc) && b[tr+dr][tc+dc] === by + "K") return true;
-      for (const [dr, dc] of [[-1,0],[1,0],[0,-1],[0,1]]) {
-        let nr = tr + dr, nc = tc + dc;
-        while (inside(nr, nc)) { const p = b[nr][nc]; if (p) { if (p[0] === by && (p[1] === "R" || p[1] === "Q")) return true; break; } nr += dr; nc += dc; }
-      }
-      for (const [dr, dc] of [[-1,-1],[-1,1],[1,-1],[1,1]]) {
-        let nr = tr + dr, nc = tc + dc;
-        while (inside(nr, nc)) { const p = b[nr][nc]; if (p) { if (p[0] === by && (p[1] === "B" || p[1] === "Q")) return true; break; } nr += dr; nc += dc; }
-      }
+      for (const [dr, dc] of [[-1,0],[1,0],[0,-1],[0,1]]) { let nr = tr + dr, nc = tc + dc; while (inside(nr, nc)) { const p = b[nr][nc]; if (p) { if (p[0] === by && (p[1] === "R" || p[1] === "Q")) return true; break; } nr += dr; nc += dc; } }
+      for (const [dr, dc] of [[-1,-1],[-1,1],[1,-1],[1,1]]) { let nr = tr + dr, nc = tc + dc; while (inside(nr, nc)) { const p = b[nr][nc]; if (p) { if (p[0] === by && (p[1] === "B" || p[1] === "Q")) return true; break; } nr += dr; nc += dc; } }
       return false;
     }
     const inCheck = (b, col) => { const k = kingSq(b, col); return k ? sqAttacked(b, k[0], k[1], col === "w" ? "b" : "w") : false; };
-
     function pseudoSq(b, r, c) {
       const p = b[r][c]; if (!p) return [];
       const col = p[0], typ = p[1], foe = col === "w" ? "b" : "w", out = [];
-      if (typ === "P") {
-        const d = col === "w" ? -1 : 1, sr = col === "w" ? 6 : 1;
-        if (inside(r + d, c) && !b[r + d][c]) { out.push([r + d, c]); if (r === sr && !b[r + 2 * d][c]) out.push([r + 2 * d, c]); }
-        for (const dc of [-1, 1]) if (inside(r + d, c + dc) && b[r + d][c + dc] && b[r + d][c + dc][0] === foe) out.push([r + d, c + dc]);
-      } else if (typ === "N") {
-        for (const [dr, dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) if (inside(r+dr, c+dc) && (!b[r+dr][c+dc] || b[r+dr][c+dc][0] !== col)) out.push([r+dr, c+dc]);
-      } else if (typ === "K") {
-        for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) if ((dr||dc) && inside(r+dr, c+dc) && (!b[r+dr][c+dc] || b[r+dr][c+dc][0] !== col)) out.push([r+dr, c+dc]);
-      } else {
-        const dirs = [];
-        if (typ === "R" || typ === "Q") dirs.push([-1,0],[1,0],[0,-1],[0,1]);
-        if (typ === "B" || typ === "Q") dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);
-        for (const [dr, dc] of dirs) {
-          let nr = r + dr, nc = c + dc;
-          while (inside(nr, nc)) { if (!b[nr][nc]) out.push([nr, nc]); else { if (b[nr][nc][0] === foe) out.push([nr, nc]); break; } nr += dr; nc += dc; }
-        }
-      }
+      if (typ === "P") { const d = col === "w" ? -1 : 1, sr = col === "w" ? 6 : 1; if (inside(r + d, c) && !b[r + d][c]) { out.push([r + d, c]); if (r === sr && !b[r + 2 * d][c]) out.push([r + 2 * d, c]); } for (const dc of [-1, 1]) if (inside(r + d, c + dc) && b[r + d][c + dc] && b[r + d][c + dc][0] === foe) out.push([r + d, c + dc]); }
+      else if (typ === "N") { for (const [dr, dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) if (inside(r+dr, c+dc) && (!b[r+dr][c+dc] || b[r+dr][c+dc][0] !== col)) out.push([r+dr, c+dc]); }
+      else if (typ === "K") { for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) if ((dr||dc) && inside(r+dr, c+dc) && (!b[r+dr][c+dc] || b[r+dr][c+dc][0] !== col)) out.push([r+dr, c+dc]); }
+      else { const dirs = []; if (typ === "R" || typ === "Q") dirs.push([-1,0],[1,0],[0,-1],[0,1]); if (typ === "B" || typ === "Q") dirs.push([-1,-1],[-1,1],[1,-1],[1,1]); for (const [dr, dc] of dirs) { let nr = r + dr, nc = c + dc; while (inside(nr, nc)) { if (!b[nr][nc]) out.push([nr, nc]); else { if (b[nr][nc][0] === foe) out.push([nr, nc]); break; } nr += dr; nc += dc; } } }
       return out;
     }
-
-    function legalSq(b, r, c) {
-      const p = b[r][c]; if (!p) return [];
-      return pseudoSq(b, r, c).filter(([tr, tc]) => { const nb = cloneB(b); nb[tr][tc] = nb[r][c]; nb[r][c] = null; return !inCheck(nb, p[0]); });
+    function legalSq(b, r, c) { const p = b[r][c]; if (!p) return []; return pseudoSq(b, r, c).filter(([tr, tc]) => { const nb = cloneB(b); nb[tr][tc] = nb[r][c]; nb[r][c] = null; return !inCheck(nb, p[0]); }); }
+    function allLegal(b, col) { const res = []; for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (b[r][c] && b[r][c][0] === col) for (const [tr, tc] of legalSq(b, r, c)) res.push({ fr: r, fc: c, tr, tc }); return res; }
+    function evalChessBoard(b) {
+      let sc = 0;
+      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+        const p = b[r][c];
+        if (!p) continue;
+        const center = (r >= 2 && r <= 5 && c >= 2 && c <= 5) ? 14 : 0;
+        const base = (PVAL[p[1]] || 0) + center;
+        sc += (p[0] === "b" ? 1 : -1) * base;
+      }
+      return sc;
     }
-    function allLegal(b, col) {
-      const res = [];
-      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (b[r][c] && b[r][c][0] === col) for (const [tr, tc] of legalSq(b, r, c)) res.push({ fr: r, fc: c, tr, tc });
-      return res;
+
+    function gridPosForBoard(r, c) {
+      const vr = appState.chess.flipBoard ? 7 - r : r;
+      const vc = appState.chess.flipBoard ? 7 - c : c;
+      return { xPct: vc * 100, yPct: vr * 100 };
+    }
+
+    function animateChessSlide(pieceCode, fr, fc, tr, tc, onDone) {
+      const layer = document.getElementById("chessAnimLayer");
+      const from = gridPosForBoard(fr, fc), to = gridPosForBoard(tr, tc);
+      const flyer = document.createElement("div");
+      flyer.className = "chess-flying-piece";
+      flyer.innerHTML = pieceSvg(pieceCode);
+      flyer.style.transform = `translate(${from.xPct}%, ${from.yPct}%)`;
+      layer.appendChild(flyer);
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          flyer.style.transform = `translate(${to.xPct}%, ${to.yPct}%)`;
+        });
+      });
+      setTimeout(() => {
+        flyer.remove();
+        onDone();
+      }, 210);
+    }
+
+    function commitChessMove(fr, fc, tr, tc, snapshot) {
+      chess.history.push(snapshot);
+      const mv = chess.board[fr][fc], cap = chess.board[tr][tc];
+      let placed = mv; if (mv[1] === "P" && (tr === 0 || tr === 7)) placed = mv[0] + "Q";
+      if (cap) { if (mv[0] === "w") chess.capW.push(cap); else chess.capB.push(cap); }
+      chess.board[tr][tc] = placed; chess.board[fr][fc] = null;
+      chess.lastMove = { fr, fc, tr, tc };
+      const f = "abcdefgh"; chess.log.push(`${mv} ${f[fc]}${8 - fr}→${f[tc]}${8 - tr}${cap ? "x" : ""}`);
+      chess.turn = chess.turn === "w" ? "b" : "w"; chess.selected = null; chess.legal = []; chess.animating = false;
+      playTone(cap ? 520 : 390, 0.055, 0.06);
+      if (allLegal(chess.board, chess.turn).length === 0) {
+        if (inCheck(chess.board, chess.turn)) { chess.over = `Checkmate! ${chess.turn === "w" ? "Black" : "White"} wins!`; addPlayerPoints(chess.turn === "w" ? 2 : 1, 2); }
+        else chess.over = "Stalemate! Draw.";
+      }
+      renderChess();
+      if (!chess.over && appState.chess.mode === "BOT" && chess.turn === "b") setTimeout(runChessBot, 240);
     }
 
     function applyChess(fr, fc, tr, tc) {
-      chess.history.push({ board: cloneB(chess.board), turn: chess.turn, log: chess.log.slice(), capW: chess.capW.slice(), capB: chess.capB.slice(), over: chess.over });
-      const mv = chess.board[fr][fc], cap = chess.board[tr][tc];
-      let placed = mv;
-      if (mv[1] === "P" && (tr === 0 || tr === 7)) placed = mv[0] + "Q";
-      if (cap) { if (mv[0] === "w") chess.capW.push(GLYPHS[cap]); else chess.capB.push(GLYPHS[cap]); }
-      chess.board[tr][tc] = placed; chess.board[fr][fc] = null;
-      const f = "abcdefgh";
-      chess.log.push(`${GLYPHS[mv]} ${f[fc]}${8 - fr}→${f[tc]}${8 - tr}${cap ? "x" : ""}`);
-      chess.turn = chess.turn === "w" ? "b" : "w"; chess.selected = null; chess.legal = [];
-
-      if (allLegal(chess.board, chess.turn).length === 0) {
-        if (inCheck(chess.board, chess.turn)) {
-          chess.over = `Checkmate! ${chess.turn === "w" ? "Black" : "White"} wins!`;
-          addPlayerPoints(chess.turn === "w" ? 2 : 1, 2);
-        } else chess.over = "Stalemate! Draw.";
+      if (chess.animating) return;
+      const snapshot = { board: cloneB(chess.board), turn: chess.turn, log: chess.log.slice(), capW: chess.capW.slice(), capB: chess.capB.slice(), over: chess.over, lastMove: chess.lastMove ? { ...chess.lastMove } : null };
+      const movingPiece = chess.board[fr][fc];
+      if (!appState.chess.animateMoves || !movingPiece) {
+        commitChessMove(fr, fc, tr, tc, snapshot);
+        return;
       }
+      chess.animating = true;
+      chess.board[fr][fc] = null;
+      chess.selected = null;
+      chess.legal = [];
       renderChess();
-      if (!chess.over && appState.chess.mode === "BOT" && chess.turn === "b") setTimeout(runChessBot, 220);
+      chess.board[fr][fc] = movingPiece;
+      animateChessSlide(movingPiece, fr, fc, tr, tc, () => {
+        commitChessMove(fr, fc, tr, tc, snapshot);
+      });
     }
 
     function runChessBot() {
-      if (activeScreen !== "chess" || chess.over || chess.turn !== "b") return;
+      if (activeScreen !== "chess" || chess.over || chess.turn !== "b" || chess.animating) return;
       const mvs = allLegal(chess.board, "b"); if (!mvs.length) return;
       let pick = mvs[(Math.random() * mvs.length) | 0];
       if (appState.chess.botLevel >= 2) {
@@ -1584,9 +1975,20 @@
         for (const m of mvs) {
           const nb = cloneB(chess.board), cap = nb[m.tr][m.tc];
           nb[m.tr][m.tc] = nb[m.fr][m.fc]; nb[m.fr][m.fc] = null;
-          let sc = Math.random() * 15;
-          for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) { const p = nb[r][c]; if (p) sc += (p[0] === "b" ? 1 : -1) * (PVAL[p[1]] || 0); }
-          if (cap) sc += (PVAL[cap[1]] || 0) * 0.25;
+          let sc = evalChessBoard(nb) + Math.random() * 8;
+          if (cap) sc += (PVAL[cap[1]] || 0) * 0.35;
+          if (appState.chess.botLevel >= 3) {
+            const reply = allLegal(nb, "w");
+            if (reply.length) {
+              let worstWhite = Infinity;
+              for (const rm of reply) {
+                const nb2 = cloneB(nb); nb2[rm.tr][rm.tc] = nb2[rm.fr][rm.fc]; nb2[rm.fr][rm.fc] = null;
+                const val = evalChessBoard(nb2);
+                if (val < worstWhite) worstWhite = val;
+              }
+              sc = worstWhite;
+            }
+          }
           if (sc > best) { best = sc; pick = m; }
         }
       }
@@ -1596,14 +1998,16 @@
     function renderChess() {
       const el = document.getElementById("chessBoard"); el.innerHTML = "";
       const chk = inCheck(chess.board, chess.turn) ? chess.turn : null, kSq = chk ? kingSq(chess.board, chk) : null;
-      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+      const rows = appState.chess.flipBoard ? [7,6,5,4,3,2,1,0] : [0,1,2,3,4,5,6,7], cols = appState.chess.flipBoard ? [7,6,5,4,3,2,1,0] : [0,1,2,3,4,5,6,7];
+      for (const r of rows) for (const c of cols) {
         const sq = document.createElement("div"); sq.className = `sq ${(r + c) % 2 === 0 ? "light" : "dark"}`;
+        if (chess.lastMove && ((chess.lastMove.fr === r && chess.lastMove.fc === c) || (chess.lastMove.tr === r && chess.lastMove.tc === c))) sq.classList.add("last-move");
         if (chess.selected && chess.selected[0] === r && chess.selected[1] === c) sq.classList.add("selected");
-        if (chess.legal.some(([lr, lc]) => lr === r && lc === c)) { sq.classList.add("legal"); if (chess.board[r][c]) sq.classList.add("capture"); }
+        if (appState.chess.showHints && chess.legal.some(([lr, lc]) => lr === r && lc === c)) { sq.classList.add("legal"); if (chess.board[r][c]) sq.classList.add("capture"); }
         if (kSq && kSq[0] === r && kSq[1] === c) sq.classList.add("in-check");
-        if (chess.board[r][c]) sq.textContent = GLYPHS[chess.board[r][c]];
+        if (chess.board[r][c]) sq.innerHTML = pieceSvg(chess.board[r][c]);
         sq.addEventListener("click", () => {
-          if (chess.over || (appState.chess.mode === "BOT" && chess.turn !== "w")) return;
+          if (chess.over || chess.animating || (appState.chess.mode === "BOT" && chess.turn !== "w")) return;
           if (chess.selected && chess.legal.some(([lr, lc]) => lr === r && lc === c)) { applyChess(chess.selected[0], chess.selected[1], r, c); return; }
           const p = chess.board[r][c];
           if (p && p[0] === chess.turn) { chess.selected = [r, c]; chess.legal = legalSq(chess.board, r, c); } else { chess.selected = null; chess.legal = []; }
@@ -1614,24 +2018,217 @@
       document.getElementById("chessStatus").textContent = chess.over || `${chess.turn === "w" ? "White" : "Black"} to move${chk ? " — CHECK!" : ""}`;
       document.getElementById("capByWhite").textContent = chess.capW.length ? chess.capW.join(" ") : "None";
       document.getElementById("capByBlack").textContent = chess.capB.length ? chess.capB.join(" ") : "None";
+      document.getElementById("chessLogBox").style.display = appState.chess.showLog ? "block" : "none";
       document.getElementById("chessLog").innerHTML = chess.log.length ? chess.log.map((m, i) => `${i + 1}. ${m}`).join("<br>") : "No moves yet.";
     }
-
-    function newChessGame() { chess = { board: makeChessBoard(), turn: "w", selected: null, legal: [], history: [], log: [], capW: [], capB: [], over: null }; renderChess(); }
+    function newChessGame() { document.getElementById("chessAnimLayer").innerHTML = ""; chess = { board: makeChessBoard(), turn: "w", selected: null, legal: [], history: [], log: [], capW: [], capB: [], over: null, lastMove: null, animating: false }; renderChess(); }
     document.getElementById("btnChessNew").addEventListener("click", newChessGame);
-    document.getElementById("btnChessUndo").addEventListener("click", () => { if (!chess.history.length) return; chess = { ...chess.history.pop(), selected: null, legal: [], history: chess.history }; renderChess(); });
+    document.getElementById("btnChessUndo").addEventListener("click", () => { if (!chess.history.length || chess.animating) return; chess = { ...chess.history.pop(), selected: null, legal: [], animating: false, history: chess.history }; renderChess(); });
 
-    applyThemeAndTouch();
-    renderPointsBar();
-    syncSettingsControls();
-    newLudoGame();
+    // MODERN SNAKE ENGINE
+    const snakeCanvas = document.getElementById("snakeCanvas"), snctx = snakeCanvas.getContext("2d");
+    const CELL = 26, SCOLS = Math.floor(920 / CELL), SROWS = Math.floor(620 / CELL);
+    let snake = { segs: [], dir: { x: 1, y: 0 }, nextDir: { x: 1, y: 0 }, food: { x: 15, y: 10 }, score: 0, over: false, lastStep: 0 };
 
-    function loop() {
-      updatePong();
-      drawPong();
+    function placeFood() {
+      let fx, fy;
+      do { fx = (Math.random() * SCOLS) | 0; fy = (Math.random() * SROWS) | 0; }
+      while (snake.segs.some((s) => s.x === fx && s.y === fy));
+      snake.food = { x: fx, y: fy };
+    }
+
+    function initSnake() {
+      snake = { segs: [{ x: 10, y: 10 }, { x: 9, y: 10 }, { x: 8, y: 10 }], dir: { x: 1, y: 0 }, nextDir: { x: 1, y: 0 }, food: { x: 18, y: 10 }, score: 0, over: false, lastStep: performance.now() };
+      placeFood();
+      document.getElementById("snakeScoreLabel").textContent = "Score: 0";
+      document.getElementById("snakeOverlay").classList.remove("active");
+    }
+
+    function stepSnake(now) {
+      if (activeScreen !== "snake" || snake.over || settingsModal.classList.contains("open") || secretBackdrop.classList.contains("open")) return;
+      if (now - snake.lastStep < appState.snake.stepMs) return;
+      snake.lastStep = now;
+      snake.dir = { ...snake.nextDir };
+      let nx = snake.segs[0].x + snake.dir.x, ny = snake.segs[0].y + snake.dir.y;
+      if (appState.snake.wrapWalls) { nx = (nx + SCOLS) % SCOLS; ny = (ny + SROWS) % SROWS; }
+      else if (nx < 0 || nx >= SCOLS || ny < 0 || ny >= SROWS) { snake.over = true; playTone(180, 0.2, 0.1); document.getElementById("snakeOverlay").classList.add("active"); return; }
+      if (snake.segs.some((s) => s.x === nx && s.y === ny)) { snake.over = true; playTone(180, 0.2, 0.1); document.getElementById("snakeOverlay").classList.add("active"); return; }
+      snake.segs.unshift({ x: nx, y: ny });
+      if (nx === snake.food.x && ny === snake.food.y) { snake.score++; addPlayerPoints(1, 1); document.getElementById("snakeScoreLabel").textContent = `Score: ${snake.score}`; playTone(660, 0.07, 0.08); placeFood(); }
+      else snake.segs.pop();
+    }
+
+    function drawSnake() {
+      const t = THEMES[appState.general.style] || THEMES.GNOME;
+      snctx.fillStyle = t.bg; snctx.fillRect(0, 0, snakeCanvas.width, snakeCanvas.height);
+      snctx.strokeStyle = t.grid; snctx.lineWidth = 1;
+      for (let x = 0; x <= SCOLS * CELL; x += CELL) { snctx.beginPath(); snctx.moveTo(x, 0); snctx.lineTo(x, SROWS * CELL); snctx.stroke(); }
+      for (let y = 0; y <= SROWS * CELL; y += CELL) { snctx.beginPath(); snctx.moveTo(0, y); snctx.lineTo(SCOLS * CELL, y); snctx.stroke(); }
+      snctx.fillStyle = "#ef4444"; snctx.beginPath(); snctx.arc(snake.food.x * CELL + CELL / 2, snake.food.y * CELL + CELL / 2, CELL * 0.38, 0, Math.PI * 2); snctx.fill();
+      snake.segs.forEach((s, idx) => {
+        snctx.fillStyle = idx === 0 ? t.accent : t.p1;
+        snctx.beginPath(); snctx.roundRect(s.x * CELL + 2, s.y * CELL + 2, CELL - 4, CELL - 4, 7); snctx.fill();
+      });
+    }
+    document.getElementById("btnSnakeNew").addEventListener("click", initSnake);
+    document.getElementById("btnSnakeRetry").addEventListener("click", initSnake);
+
+    // TIC-TAC-TOE ENGINE WITH SMART BOT
+    let ttt = { board: Array(9).fill(null), turn: "X", over: false, winLine: [] };
+    const TTT_WINS = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+    function checkTttWin(b) { for (const line of TTT_WINS) { const [a, c, d] = line; if (b[a] && b[a] === b[c] && b[a] === b[d]) return { winner: b[a], line }; } if (b.every(Boolean)) return { winner: "DRAW", line: [] }; return null; }
+    function pickTttBotMove(b) {
+      const empty = b.map((v, i) => (v ? -1 : i)).filter((i) => i >= 0);
+      if (!empty.length) return -1;
+      if (appState.ttt.botLevel === "smart") {
+        for (const i of empty) { const copy = b.slice(); copy[i] = "O"; if (checkTttWin(copy)?.winner === "O") return i; }
+        for (const i of empty) { const copy = b.slice(); copy[i] = "X"; if (checkTttWin(copy)?.winner === "X") return i; }
+        if (b[4] === null) return 4;
+        const corners = [0, 2, 6, 8].filter((c) => b[c] === null);
+        if (corners.length) return corners[(Math.random() * corners.length) | 0];
+      }
+      return empty[(Math.random() * empty.length) | 0];
+    }
+    function playTttMove(idx) {
+      if (ttt.over || ttt.board[idx]) return;
+      ttt.board[idx] = ttt.turn; playTone(ttt.turn === "X" ? 520 : 410, 0.06, 0.08);
+      const res = checkTttWin(ttt.board);
+      if (res) { ttt.over = true; ttt.winLine = res.line; if (res.winner === "X") addPlayerPoints(1, 1); else if (res.winner === "O") addPlayerPoints(2, 1); renderTtt(); return; }
+      ttt.turn = ttt.turn === "X" ? "O" : "X"; renderTtt();
+      if (!ttt.over && appState.ttt.mode === "BOT" && ttt.turn === "O") {
+        setTimeout(() => { const m = pickTttBotMove(ttt.board); if (m >= 0) playTttMove(m); }, 250);
+      }
+    }
+    function renderTtt() {
+      const el = document.getElementById("tttBoard"); el.innerHTML = "";
+      ttt.board.forEach((val, i) => {
+        const cell = document.createElement("div"); cell.className = `ttt-cell ${val ? val.toLowerCase() : ""} ${ttt.winLine.includes(i) ? "win" : ""}`.trim();
+        cell.textContent = val || ""; cell.addEventListener("click", () => { if (appState.ttt.mode === "BOT" && ttt.turn !== "X") return; playTttMove(i); });
+        el.appendChild(cell);
+      });
+      const res = checkTttWin(ttt.board);
+      document.getElementById("tttStatus").textContent = res ? (res.winner === "DRAW" ? "Draw!" : `Player ${res.winner} Wins! (+1 pt)`) : `Player ${ttt.turn}'s turn`;
+    }
+    function newTttGame() { ttt = { board: Array(9).fill(null), turn: "X", over: false, winLine: [] }; renderTtt(); }
+    document.getElementById("btnTttNew").addEventListener("click", newTttGame);
+
+    // FLAPPY BIRD ENGINE WITH BIRD & CAPPED PIPES
+    const flappyCanvas = document.getElementById("flappyCanvas"), fctx = flappyCanvas.getContext("2d");
+    const FW = flappyCanvas.width, FH = flappyCanvas.height;
+    let bird = { x: 190, y: FH / 2, vy: 0, r: 17, wing: 0 }, pipes = [], fScore = 0, fOver = false, fSpawn = 0;
+
+    function initFlappy() {
+      bird = { x: 190, y: FH / 2, vy: 0, r: 17, wing: 0 }; pipes = []; fScore = 0; fOver = false; fSpawn = 20;
+      document.getElementById("flappyOverlay").classList.remove("active");
+    }
+    function flapBird() {
+      if (fOver) { initFlappy(); return; }
+      bird.vy = -7.6; bird.wing = 1; playTone(620, 0.06, 0.08);
+    }
+    flappyCanvas.addEventListener("pointerdown", () => { if (activeScreen === "flappy") flapBird(); });
+
+    function updateFlappy() {
+      if (activeScreen !== "flappy" || fOver || settingsModal.classList.contains("open") || secretBackdrop.classList.contains("open")) return;
+      bird.vy += appState.flappy.gravity; bird.y += bird.vy; bird.wing *= 0.88;
+      if (bird.y - bird.r < 10 || bird.y + bird.r > FH - 10) { fOver = true; playTone(170, 0.2, 0.1); document.getElementById("flappyOverlaySub").textContent = `Final Score: ${fScore}`; document.getElementById("flappyOverlay").classList.add("active"); return; }
+      if (--fSpawn <= 0) {
+        const gap = appState.flappy.pipeGap, topH = 70 + Math.random() * (FH - gap - 160);
+        pipes.push({ x: FW + 20, w: 68, topH, gap, passed: false }); fSpawn = 95;
+      }
+      for (let i = pipes.length - 1; i >= 0; i--) {
+        const p = pipes[i]; p.x -= appState.flappy.speed;
+        const hitX = bird.x + bird.r > p.x && bird.x - bird.r < p.x + p.w;
+        const hitY = bird.y - bird.r < p.topH || bird.y + bird.r > p.topH + p.gap;
+        if (hitX && hitY) { fOver = true; playTone(170, 0.2, 0.1); document.getElementById("flappyOverlaySub").textContent = `Final Score: ${fScore}`; document.getElementById("flappyOverlay").classList.add("active"); return; }
+        if (!p.passed && p.x + p.w < bird.x) { p.passed = true; fScore++; addPlayerPoints(1, 1); playTone(740, 0.06, 0.07); }
+        if (p.x + p.w < -50) pipes.splice(i, 1);
+      }
+    }
+
+    function drawPipeColumn(x, y, w, h, isTop) {
+      if (h <= 0) return;
+      const grad = fctx.createLinearGradient(x, 0, x + w, 0);
+      grad.addColorStop(0, "#15803d");
+      grad.addColorStop(0.35, "#4ade80");
+      grad.addColorStop(1, "#166534");
+      fctx.fillStyle = grad;
+      fctx.fillRect(x, y, w, h);
+      fctx.strokeStyle = "#052e16";
+      fctx.lineWidth = 2.5;
+      fctx.strokeRect(x, y, w, h);
+
+      const capH = 22, capPad = 6;
+      const capY = isTop ? y + h - capH : y;
+      fctx.fillStyle = grad;
+      fctx.beginPath();
+      fctx.roundRect(x - capPad, capY, w + capPad * 2, capH, 5);
+      fctx.fill();
+      fctx.stroke();
+    }
+
+    function drawFlappy() {
+      const t = THEMES[appState.general.style] || THEMES.GNOME;
+      fctx.fillStyle = t.bg; fctx.fillRect(0, 0, FW, FH);
+
+      for (const p of pipes) {
+        drawPipeColumn(p.x, 0, p.w, p.topH, true);
+        const botY = p.topH + p.gap;
+        drawPipeColumn(p.x, botY, p.w, FH - botY, false);
+      }
+
+      fctx.save();
+      fctx.translate(bird.x, bird.y);
+      fctx.rotate(Math.max(-0.45, Math.min(0.65, bird.vy * 0.055)));
+
+      fctx.fillStyle = "#facc15";
+      fctx.strokeStyle = "#713f12";
+      fctx.lineWidth = 2.5;
+      fctx.beginPath();
+      fctx.ellipse(0, 0, bird.r + 2, bird.r, 0, 0, Math.PI * 2);
+      fctx.fill();
+      fctx.stroke();
+
+      fctx.fillStyle = "#fef08a";
+      fctx.beginPath();
+      fctx.ellipse(-4, 2 + bird.wing * -5, 9, 6, -0.25, 0, Math.PI * 2);
+      fctx.fill();
+      fctx.stroke();
+
+      fctx.fillStyle = "#ffffff";
+      fctx.beginPath();
+      fctx.arc(7, -5, 5.5, 0, Math.PI * 2);
+      fctx.fill();
+      fctx.fillStyle = "#0f172a";
+      fctx.beginPath();
+      fctx.arc(8.5, -5, 2.5, 0, Math.PI * 2);
+      fctx.fill();
+
+      fctx.fillStyle = "#f97316";
+      fctx.beginPath();
+      fctx.moveTo(bird.r, -2);
+      fctx.lineTo(bird.r + 11, 2);
+      fctx.lineTo(bird.r, 6);
+      fctx.closePath();
+      fctx.fill();
+      fctx.stroke();
+
+      fctx.restore();
+
+      fctx.fillStyle = t.text; fctx.font = "bold 36px Consolas, monospace"; fctx.textAlign = "center"; fctx.fillText(String(fScore), FW / 2, 58);
+    }
+    document.getElementById("btnFlappyNew").addEventListener("click", initFlappy);
+    document.getElementById("btnFlappyRetry").addEventListener("click", initFlappy);
+
+    // INIT & LOOP
+    applyThemeAndTouch(); renderPointsBar(); syncSettingsControls(); newLudoGame(); initSnake(); newTttGame(); initFlappy();
+
+    function loop(now = performance.now()) {
+      updatePong(); drawPong();
+      stepSnake(now); drawSnake();
+      updateFlappy(); drawFlappy();
       requestAnimationFrame(loop);
     }
-    loop();
+    requestAnimationFrame(loop);
   </script>
 </body>
 </html>
