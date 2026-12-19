@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mini-Game Hub — Phone</title>
+  <style>
+    :root {
+      --bg: #15171e;
+      --surface: #222530;
+      --border: #3d4254;
+      --p1: #3584e4;
+      --p2: #ff7800;
+      --ball: #f6f5f4;
+      --text: #f6f5f4;
+      --muted: #9da3b4;
+      --accent: #62a0ea;
+      --ok: #2ec27e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100dvh;
+      background: #0e1015;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 8px;
+      gap: 8px;
+    }
+
+    .m-topbar {
+      width: 100%;
+      max-width: 520px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .m-brand {
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: var(--accent);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .m-scroll-nav {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .m-scroll-nav::-webkit-scrollbar { display: none; }
+
+    .m-points {
+      width: 100%;
+      max-width: 520px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .m-pt-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 6px;
+      font-size: 0.72rem;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .m-pt-box.off { opacity: 0.45; }
+
+    button, select, input[type="text"] {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    input[type="text"] {
+      cursor: text;
+      user-select: text;
+      -webkit-user-select: text;
+      white-space: normal;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #0e1015;
+      border-color: var(--accent);
+    }
+
+    .m-screen {
+      display: none;
+      width: 100%;
+      max-width: 520px;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .m-screen.active { display: flex; }
+
+    .m-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .m-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .m-card h2 { font-size: 0.92rem; }
+    .m-card p { font-size: 0.72rem; color: var(--muted); line-height: 1.32; }
+
+    .m-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid var(--border);
+      background: var(--bg);
+    }
+
+    .m-stage canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    .m-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(10, 12, 18, 0.88);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px;
+      text-align: center;
+      z-index: 10;
+    }
+
+    .m-overlay.active { display: flex; }
+    .m-overlay h2 { font-size: 1.15rem; }
+    .m-overlay p { font-size: 0.8rem; color: var(--muted); }
+
+    .m-pads {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .m-pad-group {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px;
+    }
+
+    .m-pad-btn {
+      width: 54px;
+      height: 44px;
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+    }
+
+    .m-pad-btn.active {
+      background: var(--accent);
+      color: #0e1015;
+    }
+
+    .m-hint-pill {
+      font-size: 0.7rem;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 8px;
+      text-align: center;
+      flex: 1;
+    }
+
+    .m-chess-board {
+      width: 100%;
+      max-width: 400px;
+      aspect-ratio: 1 / 1;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      grid-template-rows: repeat(8, 1fr);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .m-sq {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      cursor: pointer;
+    }
+
+    .m-sq.light { background: #e2e8f0; color: #0f172a; }
+    .m-sq.dark { background: #475569; color: #f8fafc; }
+    .m-sq.sel { background: #7dd3fc !important; }
+
+    .m-ludo-board {
+      width: 100%;
+      max-width: 390px;
+      aspect-ratio: 1 / 1;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(15, 1fr);
+      grid-template-rows: repeat(15, 1fr);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .m-lcell { border: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: center; background: #23252e; }
+    .m-lcell.red { background: #c93b4b; }
+    .m-lcell.yellow { background: #d4a11e; }
+    .m-lcell.yard { background: #16181f; }
+    .m-tok { width: 78%; height: 78%; border-radius: 50%; border: 1.5px solid #fff; font-size: 0.58rem; font-weight: 800; color: #fff; display: flex; align-items: center; justify-content: center; }
+    .m-tok.mov { box-shadow: 0 0 8px #fff; transform: scale(1.15); }
+
+    .m-ttt {
+      width: 100%;
+      max-width: 320px;
+      aspect-ratio: 1 / 1;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .m-ttt-cell {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      font-size: 2rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .m-info {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.78rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .m-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 10, 14, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      z-index: 40;
+    }
+
+    .m-modal.open { display: flex; }
+
+    .m-sheet {
+      width: 100%;
+      max-width: 460px;
+      max-height: 85dvh;
+      overflow-y: auto;
+      background: #1b1e28;
+      border: 1px solid var(--accent);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .m-row {
+      background: var(--surface);
+      border-radius: 8px;
+      padding: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.78rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="m-topbar">
+    <div id="mBrand" class="m-brand">HUB • PHONE</div>
+    <div style="display:flex; gap:6px;">
+      <a href="index.html" style="text-decoration:none;"><button type="button">Mode</button></a>
+      <button id="btnMPlayers" type="button">Players</button>
+      <button id="btnMSettings" class="primary" type="button">Menu</button>
+    </div>
+  </header>
+
+  <nav class="m-scroll-nav" aria-label="Games">
+    <button data-mnav="hub" class="primary">Hub</button>
+    <button data-mnav="pong">Pong</button>
+    <button data-mnav="snake">Snake</button>
+    <button data-mnav="flappy">Flappy</button>
+    <button data-mnav="reflex">Reflex</button>
+    <button data-mnav="aim">Aim</button>
+    <button data-mnav="ttt">TTT</button>
+    <button data-mnav="chess">Chess</button>
+    <button data-mnav="ludo">Ludo</button>
+  </nav>
+
+  <section id="mPointsStrip" class="m-points"></section>
+
+  <!-- HUB -->
+  <section id="ms-hub" class="m-screen active">
+    <div class="m-grid">
+      <div class="m-card"><div><h2>Pong</h2><p>4 rounds • drag finger or pads</p></div><button class="primary" onclick="openMGame('pong')">Play</button></div>
+      <div class="m-card"><div><h2>Snake</h2><p>4 rounds • swipe or D-pad</p></div><button class="primary" onclick="openMGame('snake')">Play</button></div>
+      <div class="m-card"><div><h2>Flappy</h2><p>4 rounds • tap to flap</p></div><button class="primary" onclick="openMGame('flappy')">Play</button></div>
+      <div class="m-card"><div><h2>Reflex</h2><p>4 rounds • tap on green</p></div><button class="primary" onclick="openMGame('reflex')">Play</button></div>
+      <div class="m-card"><div><h2>Aim</h2><p>4 rounds • tap targets</p></div><button class="primary" onclick="openMGame('aim')">Play</button></div>
+      <div class="m-card"><div><h2>Tic-Tac-Toe</h2><p>4 rounds • 3x3 tap</p></div><button class="primary" onclick="openMGame('ttt')">Play</button></div>
+      <div class="m-card"><div><h2>Chess</h2><p>4 rounds • tap to move</p></div><button class="primary" onclick="openMGame('chess')">Play</button></div>
+      <div class="m-card"><div><h2>Ludo</h2><p>4 rounds • roll &amp; hop</p></div><button class="primary" onclick="openMGame('ludo')">Play</button></div>
+    </div>
+  </section>
+
+  <!-- PONG -->
+  <section id="ms-pong" class="m-screen">
+    <div class="m-info">
+      <span id="mpRound">Round 1/4</span>
+      <span id="mpScore">0 - 0</span>
+      <button id="btnMpPause" type="button">Pause</button>
+      <button onclick="newMPong()" type="button">Reset</button>
+    </div>
+    <div class="m-stage">
+      <canvas id="mpCanvas" width="600" height="450"></canvas>
+      <div id="mpOverlay" class="m-overlay">
+        <h2 id="mpOvTitle">ROUND 1 OF 4</h2>
+        <p id="mpOvSub">Drag your finger anywhere on the board to move</p>
+        <button id="btnMpStart" class="primary">Start Round</button>
+      </div>
+    </div>
+    <div class="m-pads">
+      <div class="m-pad-group">
+        <button id="mpUp" class="m-pad-btn" type="button">▲</button>
+        <button id="mpDn" class="m-pad-btn" type="button">▼</button>
+      </div>
+      <div id="mpRallyInfo" class="m-hint-pill">Finger drag active • Rally: 0</div>
+    </div>
+  </section>
+
+  <!-- SNAKE -->
+  <section id="ms-snake" class="m-screen">
+    <div class="m-info"><span id="msRound">Round 1/4</span><span id="msScore">Score: 0</span><button onclick="newMSnake()">Reset</button></div>
+    <div class="m-stage">
+      <canvas id="msCanvas" width="600" height="450"></canvas>
+      <div id="msOverlay" class="m-overlay">
+        <h2 id="msOvTitle">ROUND 1 OF 4</h2>
+        <p id="msOvSub">Tap Start Round</p>
+        <button id="btnMsStart" class="primary">Start Round</button>
+      </div>
+    </div>
+    <div class="m-pads" style="justify-content:center;">
+      <div class="m-pad-group">
+        <button onclick="setMDir(0,-1)" class="m-pad-btn">▲</button>
+        <button onclick="setMDir(0,1)" class="m-pad-btn">▼</button>
+        <button onclick="setMDir(-1,0)" class="m-pad-btn">◀</button>
+        <button onclick="setMDir(1,0)" class="m-pad-btn">▶</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FLAPPY -->
+  <section id="ms-flappy" class="m-screen">
+    <div class="m-info"><span id="mfRound">Round 1/4</span><span id="mfScore">Score: 0</span><button onclick="newMFlappy()">Reset</button></div>
+    <div class="m-stage">
+      <canvas id="mfCanvas" width="600" height="450"></canvas>
+      <div id="mfOverlay" class="m-overlay">
+        <h2 id="mfOvTitle">ROUND 1 OF 4</h2>
+        <p id="mfOvSub">Tap Start Round</p>
+        <button id="btnMfStart" class="primary">Start Round</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- REFLEX -->
+  <section id="ms-reflex" class="m-screen">
+    <div class="m-info"><span id="mrRound">Round 1/4</span><span id="mrScore">0 pts</span><button onclick="newMReflex()">Reset</button></div>
+    <div class="m-stage">
+      <canvas id="mrCanvas" width="600" height="450"></canvas>
+      <div id="mrOverlay" class="m-overlay">
+        <h2 id="mrOvTitle">ROUND 1 OF 4</h2>
+        <p id="mrOvSub">Tap Start Round</p>
+        <button id="btnMrStart" class="primary">Start Round</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- AIM -->
+  <section id="ms-aim" class="m-screen">
+    <div class="m-info"><span id="maRound">Round 1/4</span><span id="maScore">0</span><button onclick="newMAim()">Reset</button></div>
+    <div class="m-stage">
+      <canvas id="maCanvas" width="600" height="450"></canvas>
+      <div id="maOverlay" class="m-overlay">
+        <h2 id="maOvTitle">ROUND 1 OF 4</h2>
+        <p id="maOvSub">Tap Start Round</p>
+        <button id="btnMaStart" class="primary">Start Round</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TTT -->
+  <section id="ms-ttt" class="m-screen">
+    <div class="m-info"><span id="mtRound">Round 1/4</span><span id="mtStatus">X turn</span><button onclick="newMTtt()">Reset</button></div>
+    <div style="position:relative;">
+      <div id="mtBoard" class="m-ttt"></div>
+      <div id="mtOverlay" class="m-overlay" style="border-radius:12px;">
+        <h2 id="mtOvTitle">ROUND 1 OF 4</h2>
+        <p id="mtOvSub">Tap Start Round</p>
+        <button id="btnMtStart" class="primary">Start Round</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHESS -->
+  <section id="ms-chess" class="m-screen">
+    <div class="m-info"><span id="mcRound">Round 1/4</span><span id="mcStatus">White</span><button onclick="newMChess()">Reset</button></div>
+    <div style="position:relative;">
+      <div id="mcBoard" class="m-chess-board"></div>
+      <div id="mcOverlay" class="m-overlay" style="border-radius:10px;">
+        <h2 id="mcOvTitle">ROUND 1 OF 4</h2>
+        <p id="mcOvSub">Tap Start Round</p>
+        <button id="btnMcStart" class="primary">Start Round</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- LUDO -->
+  <section id="ms-ludo" class="m-screen">
+    <div class="m-info"><span id="mlRound">Round 1/4</span><span id="mlTurn">Red</span><button id="btnMRoll" class="primary">Roll</button></div>
+    <div style="position:relative;">
+      <div id="mlBoard" class="m-ludo-board"></div>
+      <div id="mlOverlay" class="m-overlay" style="border-radius:10px;">
+        <h2 id="mlOvTitle">ROUND 1 OF 4</h2>
+        <p id="mlOvSub">Tap Start Round</p>
+        <button id="btnMlStart" class="primary">Start Round</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLAYERS & MENU MODAL -->
+  <div id="mModal" class="m-modal">
+    <div class="m-sheet">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 id="mModalTitle">MENU</h3>
+        <button id="btnCloseMModal">Close</button>
+      </div>
+      <div id="mModalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    const M_KEY = "minigame_hub_state_v9";
+    const M_ROUNDS = 4;
+    const M_COUNTRIES = [
+      { code: "SA", name: "Saudi Arabia", flag: "🇸🇦" },
+      { code: "US", name: "United States", flag: "🇺🇸" },
+      { code: "GB", name: "United Kingdom", flag: "🇬🇧" },
+      { code: "AE", name: "UAE", flag: "🇦🇪" },
+      { code: "EG", name: "Egypt", flag: "🇪🇬" },
+      { code: "JP", name: "Japan", flag: "🇯🇵" },
+      { code: "DE", name: "Germany", flag: "🇩🇪" },
+      { code: "FR", name: "France", flag: "🇫🇷" },
+    ];
+
+    const mFallback = {
+      players: {
+        P1: { name: "Player 1", country: "SA", active: true },
+        P2: { name: "Player 2", country: "US", active: true },
+        P3: { name: "Player 3", country: "GB", active: false },
+        P4: { name: "Player 4", country: "JP", active: false },
+      },
+      points: { P1: 0, P2: 0, P3: 0, P4: 0 },
+      general: { sound: true },
+    };
+
+    function loadMState() {
+      try {
+        const raw = localStorage.getItem(M_KEY);
+        if (!raw) return structuredClone(mFallback);
+        const p = JSON.parse(raw);
+        return {
+          ...mFallback, ...p,
+          players: { P1: { ...mFallback.players.P1, ...(p.players?.P1 || {}) }, P2: { ...mFallback.players.P2, ...(p.players?.P2 || {}) }, P3: { ...mFallback.players.P3, ...(p.players?.P3 || {}) }, P4: { ...mFallback.players.P4, ...(p.players?.P4 || {}) } },
+          points: { ...mFallback.points, ...(p.points || {}) },
+          general: { ...mFallback.general, ...(p.general || {}) },
+        };
+      } catch (_) { return structuredClone(mFallback); }
+    }
+
+    const ms = loadMState();
+    function saveMState() { try { localStorage.setItem(M_KEY, JSON.stringify(ms)); } catch (_) {} }
+    function flagOf(code) { return (M_COUNTRIES.find((c) => c.code === code) || M_COUNTRIES[0]).flag; }
+    function pName(n) { const info = ms.players[`P${n}`]; return `${flagOf(info.country)} ${info.name}`; }
+    function activeNums() { const a = [1,2,3,4].filter((n) => ms.players[`P${n}`].active); return a.length ? a : [1,2]; }
+
+    function renderMPoints() {
+      const strip = document.getElementById("mPointsStrip"); strip.innerHTML = "";
+      for (let n = 1; n <= 4; n++) {
+        const info = ms.players[`P${n}`];
+        const d = document.createElement("div");
+        d.className = `m-pt-box ${info.active ? "" : "off"}`.trim();
+        d.textContent = `${flagOf(info.country)} ${info.name}: ${ms.points[`P${n}`] || 0}`;
+        strip.appendChild(d);
+      }
+    }
+
+    function addMPts(n, v = 1) { ms.points[`P${n}`] = (ms.points[`P${n}`] || 0) + v; saveMState(); renderMPoints(); }
+
+    let mScreen = "hub";
+    let mrTimer = null;
+    function openMGame(name) {
+      if (mrTimer) { clearTimeout(mrTimer); mrTimer = null; }
+      mScreen = name;
+      document.querySelectorAll(".m-screen").forEach((s) => s.classList.toggle("active", s.id === `ms-${name}`));
+      document.querySelectorAll("[data-mnav]").forEach((b) => b.classList.toggle("primary", b.dataset.mnav === name));
+      if (name === "pong") newMPong();
+      if (name === "snake") newMSnake();
+      if (name === "flappy") newMFlappy();
+      if (name === "reflex") newMReflex();
+      if (name === "aim") newMAim();
+      if (name === "ttt") newMTtt();
+      if (name === "chess") newMChess();
+      if (name === "ludo") newMLudo();
+    }
+
+    document.getElementById("mBrand").addEventListener("click", () => openMGame("hub"));
+    document.querySelectorAll("[data-mnav]").forEach((b) => b.addEventListener("click", () => openMGame(b.dataset.mnav)));
+
+    // Modal for Players & Menu
+    const mModal = document.getElementById("mModal");
+    document.getElementById("btnCloseMModal").addEventListener("click", () => mModal.classList.remove("open"));
+    document.getElementById("btnMPlayers").addEventListener("click", () => {
+      document.getElementById("mModalTitle").textContent = "PLAYERS & COUNTRIES";
+      const body = document.getElementById("mModalBody"); body.innerHTML = "";
+      for (let n = 1; n <= 4; n++) {
+        const p = ms.players[`P${n}`];
+        const row = document.createElement("div"); row.className = "m-row";
+        const chk = document.createElement("input"); chk.type = "checkbox"; chk.checked = p.active;
+        chk.addEventListener("change", () => {
+          const cnt = [1,2,3,4].filter((x) => ms.players[`P${x}`].active).length;
+          if (!chk.checked && cnt <= 1) { chk.checked = true; return; }
+          p.active = chk.checked; saveMState(); renderMPoints();
+        });
+        const nameInp = document.createElement("input"); nameInp.type = "text"; nameInp.value = p.name; nameInp.style.width = "110px";
+        nameInp.addEventListener("change", () => { p.name = nameInp.value.trim() || `Player ${n}`; saveMState(); renderMPoints(); });
+        const sel = document.createElement("select");
+        for (const c of M_COUNTRIES) { const o = document.createElement("option"); o.value = c.code; o.textContent = `${c.flag} ${c.name}`; if (p.country === c.code) o.selected = true; sel.appendChild(o); }
+        sel.addEventListener("change", () => { p.country = sel.value; saveMState(); renderMPoints(); });
+        row.append(chk, nameInp, sel); body.appendChild(row);
+      }
+      mModal.classList.add("open");
+    });
+
+    document.getElementById("btnMSettings").addEventListener("click", () => {
+      document.getElementById("mModalTitle").textContent = "PHONE MENU";
+      const body = document.getElementById("mModalBody");
+      body.innerHTML = `<div class="m-row"><span>Sound</span><button id="btnToggleMSound">${ms.general.sound ? "ON" : "OFF"}</button></div>
+        <div class="m-row"><span>Reset Points</span><button id="btnResetMPts">Zero All</button></div>`;
+      body.querySelector("#btnToggleMSound").addEventListener("click", (e) => { ms.general.sound = !ms.general.sound; saveMState(); e.target.textContent = ms.general.sound ? "ON" : "OFF"; });
+      body.querySelector("#btnResetMPts").addEventListener("click", () => { ms.points = { P1: 0, P2: 0, P3: 0, P4: 0 }; saveMState(); renderMPoints(); });
+      mModal.classList.add("open");
+    });
+
+    function tone(f = 440, d = 0.06) {
+      if (!ms.general.sound) return;
+      try {
+        const ac = new (window.AudioContext || window.webkitAudioContext)();
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.frequency.value = f; g.gain.setValueAtTime(0.06, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + d);
+        o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + d);
+      } catch (_) {}
+    }
+
+    // PONG WITH DIRECT FINGER DRAG + BUTTONS
+    const mpCanvas = document.getElementById("mpCanvas"), mpCtx = mpCanvas.getContext("2d");
+    const MP_W = 600, MP_H = 450, MP_PAD_H = 88, MP_WIN = 5;
+    let mpRound = 1, mpWait = true, mpDone = false, mpPaused = false, mpSc = [0, 0], mpRally = 0;
+    let mpBall = { x: 300, y: 225, vx: 4.2, vy: 2.5, r: 8 };
+    let mpL = (MP_H - MP_PAD_H) / 2, mpR = (MP_H - MP_PAD_H) / 2;
+    let mpUpH = false, mpDnH = false, mpDragging = false, mpTargetY = null;
+
+    function clampPad(y) {
+      return Math.max(10, Math.min(MP_H - MP_PAD_H - 10, y));
+    }
+
+    function updateMpRallyLabel() {
+      document.getElementById("mpRallyInfo").textContent =
+        `${mpDragging ? "Finger tracking" : "Drag finger on board"} • Rally: ${mpRally}`;
+    }
+
+    function showMpPrompt(t, s, b) {
+      mpWait = true;
+      mpDragging = false;
+      mpTargetY = null;
+      document.getElementById("mpOvTitle").textContent = t;
+      document.getElementById("mpOvSub").textContent = s;
+      document.getElementById("btnMpStart").textContent = b;
+      document.getElementById("mpOverlay").classList.add("active");
+    }
+
+    function newMPong() {
+      mpRound = 1;
+      mpDone = false;
+      mpSc = [0, 0];
+      mpRally = 0;
+      document.getElementById("mpRound").textContent = `Round 1/${M_ROUNDS}`;
+      updateMpRallyLabel();
+      showMpPrompt(`ROUND 1 OF ${M_ROUNDS}`, "Drag your finger anywhere on the board or use ▲/▼", "Start Round 1");
+    }
+
+    function resetMpBall(dir = 1) {
+      mpRally = 0;
+      updateMpRallyLabel();
+      mpBall = {
+        x: MP_W / 2,
+        y: MP_H / 2,
+        vx: dir * 4.3,
+        vy: (Math.random() * 2 - 1) * 2.8,
+        r: 8,
+      };
+    }
+
+    function startMpRound() {
+      mpSc = [0, 0];
+      mpL = (MP_H - MP_PAD_H) / 2;
+      mpR = (MP_H - MP_PAD_H) / 2;
+      mpTargetY = null;
+      mpDragging = false;
+      mpPaused = false;
+      document.getElementById("btnMpPause").textContent = "Pause";
+      resetMpBall(Math.random() < 0.5 ? -1 : 1);
+      mpWait = false;
+      document.getElementById("mpOverlay").classList.remove("active");
+      document.getElementById("mpRound").textContent = `Round ${mpRound}/${M_ROUNDS}`;
+      document.getElementById("mpScore").textContent = "0 - 0";
+    }
+
+    function winMpRound(side) {
+      addMPts(side === 1 ? activeNums()[0] : (activeNums()[1] || 2), 1);
+      tone(side === 1 ? 660 : 320, 0.12);
+      if (mpRound >= M_ROUNDS) {
+        mpDone = true;
+        showMpPrompt("4 ROUNDS DONE", "Series complete!", "New Series");
+      } else {
+        mpRound++;
+        showMpPrompt(`ROUND ${mpRound} OF ${M_ROUNDS}`, `Round ${mpRound - 1} awarded +1 pt`, `Start Round ${mpRound}`);
+      }
+    }
+
+    function setPaddleFromPointer(clientY) {
+      const rect = mpCanvas.getBoundingClientRect();
+      const canvasY = (clientY - rect.top) * (MP_H / rect.height);
+      mpTargetY = clampPad(canvasY - MP_PAD_H / 2);
+    }
+
+    mpCanvas.addEventListener("pointerdown", (e) => {
+      if (mpWait || mpPaused || mScreen !== "pong") return;
+      e.preventDefault();
+      mpCanvas.setPointerCapture(e.pointerId);
+      mpDragging = true;
+      setPaddleFromPointer(e.clientY);
+      updateMpRallyLabel();
+    });
+
+    mpCanvas.addEventListener("pointermove", (e) => {
+      if (!mpDragging || mpWait || mpPaused || mScreen !== "pong") return;
+      e.preventDefault();
+      setPaddleFromPointer(e.clientY);
+    });
+
+    ["pointerup", "pointercancel"].forEach((ev) => {
+      mpCanvas.addEventListener(ev, (e) => {
+        if (mpCanvas.hasPointerCapture(e.pointerId)) mpCanvas.releasePointerCapture(e.pointerId);
+        mpDragging = false;
+        updateMpRallyLabel();
+      });
+    });
+
+    document.getElementById("btnMpStart").addEventListener("click", () => { if (mpDone) newMPong(); else startMpRound(); });
+    document.getElementById("btnMpPause").addEventListener("click", (e) => {
+      if (mpWait) return;
+      mpPaused = !mpPaused;
+      mpDragging = false;
+      e.target.textContent = mpPaused ? "Resume" : "Pause";
+    });
+
+    const bindHold = (id, fn) => {
+      const el = document.getElementById(id);
+      el.addEventListener("pointerdown", (e) => { e.preventDefault(); mpTargetY = null; fn(true); el.classList.add("active"); });
+      ["pointerup", "pointerleave", "pointercancel"].forEach((ev) => el.addEventListener(ev, () => { fn(false); el.classList.remove("active"); }));
+    };
+    bindHold("mpUp", (v) => (mpUpH = v));
+    bindHold("mpDn", (v) => (mpDnH = v));
+
+    // SNAKE (4 ROUNDS)
+    const msCanvas = document.getElementById("msCanvas"), msCtx = msCanvas.getContext("2d");
+    const S_SZ = 20, S_C = 30, S_R = 22;
+    let msRound = 1, msWait = true, msDone = false, sn = { segs: [], dir: { x: 1, y: 0 }, next: { x: 1, y: 0 }, food: { x: 10, y: 10 }, sc: 0, last: 0 };
+    function showMsPrompt(t, s, b) { msWait = true; document.getElementById("msOvTitle").textContent = t; document.getElementById("msOvSub").textContent = s; document.getElementById("btnMsStart").textContent = b; document.getElementById("msOverlay").classList.add("active"); }
+    function newMSnake() { msRound = 1; msDone = false; document.getElementById("msRound").textContent = `Round 1/${M_ROUNDS}`; showMsPrompt(`ROUND 1 OF ${M_ROUNDS}`, `${pName(activeNums()[0])} — Snake`, "Start Round 1"); }
+    function startMsRound() { sn = { segs: [{ x: 8, y: 10 }, { x: 7, y: 10 }], dir: { x: 1, y: 0 }, next: { x: 1, y: 0 }, food: { x: 18, y: 10 }, sc: 0, last: performance.now() }; msWait = false; document.getElementById("msScore").textContent = "Score: 0"; document.getElementById("msRound").textContent = `Round ${msRound}/${M_ROUNDS}`; document.getElementById("msOverlay").classList.remove("active"); }
+    function setMDir(x, y) { if (sn.dir.x !== -x && sn.dir.y !== -y) sn.next = { x, y }; }
+    document.getElementById("btnMsStart").addEventListener("click", () => { if (msDone) newMSnake(); else startMsRound(); });
+
+    // FLAPPY (4 ROUNDS)
+    const mfCanvas = document.getElementById("mfCanvas"), mfCtx = mfCanvas.getContext("2d");
+    let mfRound = 1, mfWait = true, mfDone = false, mfBird = { x: 110, y: 220, vy: 0, r: 13 }, mfPipes = [], mfSc = 0, mfSp = 0;
+    function showMfPrompt(t, s, b) { mfWait = true; document.getElementById("mfOvTitle").textContent = t; document.getElementById("mfOvSub").textContent = s; document.getElementById("btnMfStart").textContent = b; document.getElementById("mfOverlay").classList.add("active"); }
+    function newMFlappy() { mfRound = 1; mfDone = false; document.getElementById("mfRound").textContent = `Round 1/${M_ROUNDS}`; showMfPrompt(`ROUND 1 OF ${M_ROUNDS}`, "Tap canvas to flap", "Start Round 1"); }
+    function startMfRound() { mfBird = { x: 110, y: 220, vy: 0, r: 13 }; mfPipes = []; mfSc = 0; mfSp = 15; mfWait = false; document.getElementById("mfScore").textContent = "Score: 0"; document.getElementById("mfRound").textContent = `Round ${mfRound}/${M_ROUNDS}`; document.getElementById("mfOverlay").classList.remove("active"); }
+    mfCanvas.addEventListener("pointerdown", () => { if (!mfWait && mScreen === "flappy") { mfBird.vy = -6.2; tone(600, 0.05); } });
+    document.getElementById("btnMfStart").addEventListener("click", () => { if (mfDone) newMFlappy(); else startMfRound(); });
+
+    // REFLEX (4 ROUNDS)
+    const mrCanvas = document.getElementById("mrCanvas"), mrCtx = mrCanvas.getContext("2d");
+    let mrRound = 1, mrWait = true, mrDone = false, mrReady = false, mrGo = 0, mrStep = 1, mrSc = 0;
+    function showMrPrompt(t, s, b) { if (mrTimer) clearTimeout(mrTimer); mrWait = true; mrReady = false; document.getElementById("mrOvTitle").textContent = t; document.getElementById("mrOvSub").textContent = s; document.getElementById("btnMrStart").textContent = b; document.getElementById("mrOverlay").classList.add("active"); }
+    function newMReflex() { mrRound = 1; mrDone = false; document.getElementById("mrRound").textContent = `Round 1/${M_ROUNDS}`; showMrPrompt(`ROUND 1 OF ${M_ROUNDS}`, "Tap when green", "Start Round 1"); }
+    function armMr() { mrReady = false; mrTimer = setTimeout(() => { mrReady = true; mrGo = performance.now(); tone(680, 0.05); }, 700 + Math.random() * 1100); }
+    function startMrRound() { mrStep = 1; mrSc = 0; mrWait = false; document.getElementById("mrScore").textContent = "0 pts"; document.getElementById("mrRound").textContent = `Round ${mrRound}/${M_ROUNDS}`; document.getElementById("mrOverlay").classList.remove("active"); armMr(); }
+    mrCanvas.addEventListener("pointerdown", () => {
+      if (mrWait || mScreen !== "reflex") return;
+      if (!mrReady) { armMr(); return; }
+      const msTaken = Math.max(100, Math.round(performance.now() - mrGo));
+      mrSc += Math.max(10, Math.round(1000 / msTaken));
+      document.getElementById("mrScore").textContent = `${mrSc} pts`;
+      if (mrStep >= 4) { addMPts(activeNums()[0], 1); if (mrRound >= M_ROUNDS) { mrDone = true; showMrPrompt("4 ROUNDS DONE", `Score: ${mrSc} pts`, "New Series"); } else { mrRound++; showMrPrompt(`ROUND ${mrRound} OF ${M_ROUNDS}`, "+1 pt earned", `Start Round ${mrRound}`); } }
+      else { mrStep++; armMr(); }
+    });
+    document.getElementById("btnMrStart").addEventListener("click", () => { if (mrDone) newMReflex(); else startMrRound(); });
+
+    // AIM (4 ROUNDS)
+    const maCanvas = document.getElementById("maCanvas"), maCtx = maCanvas.getContext("2d");
+    let maRound = 1, maWait = true, maDone = false, maSc = 0, maEnd = 0, maT = { x: 300, y: 225, r: 26 };
+    function showMaPrompt(t, s, b) { maWait = true; document.getElementById("maOvTitle").textContent = t; document.getElementById("maOvSub").textContent = s; document.getElementById("btnMaStart").textContent = b; document.getElementById("maOverlay").classList.add("active"); }
+    function newMAim() { maRound = 1; maDone = false; document.getElementById("maRound").textContent = `Round 1/${M_ROUNDS}`; showMaPrompt(`ROUND 1 OF ${M_ROUNDS}`, "Tap red targets", "Start Round 1"); }
+    function spawnMa() { maT = { x: 55 + Math.random() * 490, y: 65 + Math.random() * 340, r: 26 }; }
+    function startMaRound() { maSc = 0; maEnd = performance.now() + 5000; maWait = false; spawnMa(); document.getElementById("maScore").textContent = "0"; document.getElementById("maRound").textContent = `Round ${maRound}/${M_ROUNDS}`; document.getElementById("maOverlay").classList.remove("active"); }
+    maCanvas.addEventListener("pointerdown", (e) => {
+      if (maWait || mScreen !== "aim") return;
+      const rect = maCanvas.getBoundingClientRect();
+      const x = (e.clientX - rect.left) * (600 / rect.width), y = (e.clientY - rect.top) * (450 / rect.height);
+      if (Math.hypot(x - maT.x, y - maT.y) <= maT.r + 8) { maSc += 10; document.getElementById("maScore").textContent = String(maSc); tone(720, 0.05); spawnMa(); }
+    });
+    document.getElementById("btnMaStart").addEventListener("click", () => { if (maDone) newMAim(); else startMaRound(); });
+
+    // TTT (4 ROUNDS)
+    let mtRound = 1, mtWait = true, mtDone = false, mtB = Array(9).fill(null), mtTurn = "X";
+    const MT_W = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+    function showMtPrompt(t, s, b) { mtWait = true; document.getElementById("mtOvTitle").textContent = t; document.getElementById("mtOvSub").textContent = s; document.getElementById("btnMtStart").textContent = b; document.getElementById("mtOverlay").classList.add("active"); }
+    function newMTtt() { mtRound = 1; mtDone = false; mtB = Array(9).fill(null); renderMTtt(); showMtPrompt(`ROUND 1 OF ${M_ROUNDS}`, "X vs O", "Start Round 1"); }
+    function startMtRound() { mtB = Array(9).fill(null); mtTurn = "X"; mtWait = false; document.getElementById("mtRound").textContent = `Round ${mtRound}/${M_ROUNDS}`; document.getElementById("mtOverlay").classList.remove("active"); renderMTtt(); }
+    function renderMTtt() {
+      const el = document.getElementById("mtBoard"); el.innerHTML = "";
+      mtB.forEach((v, i) => {
+        const c = document.createElement("div"); c.className = "m-ttt-cell"; c.textContent = v || "";
+        c.addEventListener("click", () => {
+          if (mtWait || mtB[i]) return;
+          mtB[i] = mtTurn; renderMTtt();
+          const win = MT_W.some(([a,b,d]) => mtB[a] && mtB[a] === mtB[b] && mtB[a] === mtB[d]);
+          if (win || mtB.every(Boolean)) {
+            if (win) addMPts(mtTurn === "X" ? activeNums()[0] : (activeNums()[1] || 2), 1);
+            if (mtRound >= M_ROUNDS) { mtDone = true; showMtPrompt("4 ROUNDS DONE", "Series complete!", "New Series"); }
+            else { mtRound++; showMtPrompt(`ROUND ${mtRound} OF ${M_ROUNDS}`, win ? `${mtTurn} +1 pt` : "Draw", `Start Round ${mtRound}`); }
+          } else mtTurn = mtTurn === "X" ? "O" : "X";
+        });
+        el.appendChild(c);
+      });
+    }
+    document.getElementById("btnMtStart").addEventListener("click", () => { if (mtDone) newMTtt(); else startMtRound(); });
+
+    // CHESS (4 ROUNDS)
+    const GLYPH = { wP:"♙",wR:"♖",wN:"♘",wB:"♗",wQ:"♕",wK:"♔", bP:"♟",bR:"♜",bN:"♞",bB:"♝",bQ:"♛",bK:"♚" };
+    let mcRound = 1, mcWait = true, mcDone = false, mcB = [], mcSel = null, mcTurn = "w";
+    function initMcBoard() {
+      const back = ["R","N","B","Q","K","B","N","R"], b = Array.from({ length: 8 }, () => Array(8).fill(null));
+      for (let c = 0; c < 8; c++) { b[0][c] = "b"+back[c]; b[1][c] = "bP"; b[6][c] = "wP"; b[7][c] = "w"+back[c]; }
+      return b;
+    }
+    function showMcPrompt(t, s, b) { mcWait = true; document.getElementById("mcOvTitle").textContent = t; document.getElementById("mcOvSub").textContent = s; document.getElementById("btnMcStart").textContent = b; document.getElementById("mcOverlay").classList.add("active"); }
+    function newMChess() { mcRound = 1; mcDone = false; mcB = initMcBoard(); renderMChess(); showMcPrompt(`ROUND 1 OF ${M_ROUNDS}`, "Tap piece then square", "Start Round 1"); }
+    function startMcRound() { mcB = initMcBoard(); mcSel = null; mcTurn = "w"; mcWait = false; document.getElementById("mcRound").textContent = `Round ${mcRound}/${M_ROUNDS}`; document.getElementById("mcOverlay").classList.remove("active"); renderMChess(); }
+    function renderMChess() {
+      const el = document.getElementById("mcBoard"); el.innerHTML = "";
+      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+        const sq = document.createElement("div"); sq.className = `m-sq ${(r+c)%2===0?"light":"dark"} ${mcSel && mcSel[0]===r && mcSel[1]===c ? "sel" : ""}`;
+        const p = mcB[r][c]; sq.textContent = p ? GLYPH[p] : "";
+        sq.addEventListener("click", () => {
+          if (mcWait) return;
+          if (mcSel) {
+            const [fr, fc] = mcSel, piece = mcB[fr][fc], cap = mcB[r][c];
+            if (!(fr === r && fc === c) && piece && piece[0] === mcTurn && (!cap || cap[0] !== mcTurn)) {
+              mcB[r][c] = piece; mcB[fr][fc] = null; mcSel = null;
+              if (cap && cap[1] === "K") {
+                addMPts(mcTurn === "w" ? activeNums()[0] : (activeNums()[1] || 2), 1);
+                if (mcRound >= M_ROUNDS) { mcDone = true; showMcPrompt("4 ROUNDS DONE", "Series complete!", "New Series"); }
+                else { mcRound++; showMcPrompt(`ROUND ${mcRound} OF ${M_ROUNDS}`, "+1 pt earned", `Start Round ${mcRound}`); }
+              } else mcTurn = mcTurn === "w" ? "b" : "w";
+              renderMChess(); return;
+            }
+          }
+          if (p && p[0] === mcTurn) { mcSel = [r, c]; renderMChess(); }
+        });
+        el.appendChild(sq);
+      }
+      document.getElementById("mcStatus").textContent = mcTurn === "w" ? "White" : "Black";
+    }
+    document.getElementById("btnMcStart").addEventListener("click", () => { if (mcDone) newMChess(); else startMcRound(); });
+
+    // LUDO (4 ROUNDS)
+    const ML_TRACK = [[6,1],[6,2],[6,3],[6,4],[6,5],[5,6],[4,6],[3,6],[2,6],[1,6],[0,6],[0,7],[0,8],[1,8],[2,8],[3,8],[4,8],[5,8],[6,9],[6,10],[6,11],[6,12],[6,13],[6,14],[7,14],[8,14],[8,13],[8,12],[8,11],[8,10],[8,9],[9,8],[10,8],[11,8],[12,8],[13,8],[14,8],[14,7],[14,6],[13,6],[12,6],[11,6],[10,6],[9,6],[8,5],[8,4],[8,3],[8,2],[8,1],[8,0],[7,0],[6,0]];
+    const ML_COLS = [{ id:0, name:"Red", col:"#c93b4b", s:0, h:[[1,1],[1,4],[4,1],[4,4]] }, { id:1, name:"Yellow", col:"#d4a11e", s:26, h:[[10,10],[10,13],[13,10],[13,13]] }];
+    let mlRound = 1, mlWait = true, mlDone = false, mlTurn = 0, mlDice = null, mlTok = { 0:[-1,-1,-1,-1], 1:[-1,-1,-1,-1] };
+    function showMlPrompt(t, s, b) { mlWait = true; document.getElementById("mlOvTitle").textContent = t; document.getElementById("mlOvSub").textContent = s; document.getElementById("btnMlStart").textContent = b; document.getElementById("mlOverlay").classList.add("active"); }
+    function newMLudo() { mlRound = 1; mlDone = false; renderMLudo(); showMlPrompt(`ROUND 1 OF ${M_ROUNDS}`, "Red vs Yellow", "Start Round 1"); }
+    function startMlRound() { mlTok = { 0:[-1,-1,-1,-1], 1:[-1,-1,-1,-1] }; mlTurn = 0; mlDice = null; mlWait = false; document.getElementById("mlRound").textContent = `Round ${mlRound}/${M_ROUNDS}`; document.getElementById("mlOverlay").classList.remove("active"); renderMLudo(); }
+    document.getElementById("btnMRoll").addEventListener("click", () => {
+      if (mlWait || mlDice !== null) return;
+      mlDice = 1 + ((Math.random() * 6) | 0);
+      const mov = mlTok[mlTurn].map((v, i) => (v === -1 ? (mlDice === 6 ? i : -1) : (v + mlDice <= 52 ? i : -1))).filter((i) => i >= 0);
+      if (!mov.length) { mlDice = null; mlTurn = (mlTurn + 1) % 2; }
+      renderMLudo();
+    });
+    function renderMLudo() {
+      const el = document.getElementById("mlBoard"); el.innerHTML = "";
+      const map = Array.from({ length: 15 }, () => Array(15).fill(""));
+      for (let r=0;r<6;r++) for (let c=0;c<6;c++) map[r][c]="yard";
+      for (let r=9;r<15;r++) for (let c=9;c<15;c++) map[r][c]="yard";
+      map[6][1]="red"; map[8][13]="yellow";
+      const movSet = new Set(mlDice !== null ? mlTok[mlTurn].map((v, i) => (v === -1 ? (mlDice === 6 ? i : -1) : (v + mlDice <= 52 ? i : -1))).filter((i) => i >= 0) : []);
+      const at = {};
+      for (const pl of ML_COLS) mlTok[pl.id].forEach((st, idx) => {
+        const [r, c] = st === -1 ? pl.h[idx] : ML_TRACK[(pl.s + st) % 52];
+        at[`${r},${c}`] = { pl, idx, can: pl.id === mlTurn && movSet.has(idx) };
+      });
+      for (let r=0;r<15;r++) for (let c=0;c<15;c++) {
+        const cell = document.createElement("div"); cell.className = `m-lcell ${map[r][c]}`;
+        const item = at[`${r},${c}`];
+        if (item) {
+          const dot = document.createElement("div"); dot.className = `m-tok ${item.can ? "mov" : ""}`; dot.style.background = item.pl.col; dot.textContent = String(item.idx + 1);
+          if (item.can) dot.addEventListener("click", () => {
+            mlTok[mlTurn][item.idx] = mlTok[mlTurn][item.idx] === -1 ? 0 : mlTok[mlTurn][item.idx] + mlDice;
+            const won = mlTok[mlTurn].every((x) => x >= 50);
+            const keep = mlDice === 6; mlDice = null;
+            if (won) {
+              addMPts(mlTurn === 0 ? activeNums()[0] : (activeNums()[1] || 2), 1);
+              if (mlRound >= M_ROUNDS) { mlDone = true; showMlPrompt("4 ROUNDS DONE", "Series complete!", "New Series"); }
+              else { mlRound++; showMlPrompt(`ROUND ${mlRound} OF ${M_ROUNDS}`, "+1 pt earned", `Start Round ${mlRound}`); }
+            } else { if (!keep) mlTurn = (mlTurn + 1) % 2; }
+            renderMLudo();
+          });
+          cell.appendChild(dot);
+        }
+        el.appendChild(cell);
+      }
+      document.getElementById("mlTurn").textContent = `${ML_COLS[mlTurn].name}${mlDice ? ` (${mlDice})` : ""}`;
+    }
+    document.getElementById("btnMlStart").addEventListener("click", () => { if (mlDone) newMLudo(); else startMlRound(); });
+
+    renderMPoints();
+    function mLoop(now = performance.now()) {
+      if (mScreen === "pong" && !mpWait && !mpPaused) {
+        if (mpUpH) mpL = clampPad(mpL - 6.5);
+        if (mpDnH) mpL = clampPad(mpL + 6.5);
+        if (mpTargetY !== null) {
+          mpL += (mpTargetY - mpL) * 0.35;
+          if (Math.abs(mpTargetY - mpL) < 0.8) mpL = mpTargetY;
+        }
+        mpR += Math.max(-4.2, Math.min(4.2, (mpBall.y - MP_PAD_H / 2) - mpR));
+        mpR = clampPad(mpR);
+
+        mpBall.x += mpBall.vx;
+        mpBall.y += mpBall.vy;
+        if (mpBall.y - mpBall.r < 8) { mpBall.y = 8 + mpBall.r; mpBall.vy *= -1; tone(360, 0.04); }
+        if (mpBall.y + mpBall.r > MP_H - 8) { mpBall.y = MP_H - 8 - mpBall.r; mpBall.vy *= -1; tone(360, 0.04); }
+
+        // Left paddle (player finger/button)
+        if (mpBall.vx < 0 && mpBall.x - mpBall.r <= 28 && mpBall.x + mpBall.r >= 16 && mpBall.y >= mpL && mpBall.y <= mpL + MP_PAD_H) {
+          const rel = ((mpBall.y - (mpL + MP_PAD_H / 2)) / (MP_PAD_H / 2));
+          const spd = Math.min(9.5, Math.hypot(mpBall.vx, mpBall.vy) * 1.05);
+          mpBall.vx = Math.abs(Math.cos(rel * 0.85) * spd);
+          mpBall.vy = Math.sin(rel * 0.85) * spd;
+          mpBall.x = 28 + mpBall.r;
+          mpRally++;
+          updateMpRallyLabel();
+          tone(540, 0.05);
+        }
+
+        // Right paddle (AI)
+        if (mpBall.vx > 0 && mpBall.x + mpBall.r >= MP_W - 28 && mpBall.x - mpBall.r <= MP_W - 16 && mpBall.y >= mpR && mpBall.y <= mpR + MP_PAD_H) {
+          const rel = ((mpBall.y - (mpR + MP_PAD_H / 2)) / (MP_PAD_H / 2));
+          const spd = Math.min(9.5, Math.hypot(mpBall.vx, mpBall.vy) * 1.04);
+          mpBall.vx = -Math.abs(Math.cos(rel * 0.85) * spd);
+          mpBall.vy = Math.sin(rel * 0.85) * spd;
+          mpBall.x = MP_W - 28 - mpBall.r;
+          mpRally++;
+          updateMpRallyLabel();
+          tone(460, 0.05);
+        }
+
+        if (mpBall.x < 0) {
+          mpSc[1]++;
+          document.getElementById("mpScore").textContent = `${mpSc[0]} - ${mpSc[1]}`;
+          if (mpSc[1] >= MP_WIN) winMpRound(2);
+          else resetMpBall(1);
+        } else if (mpBall.x > MP_W) {
+          mpSc[0]++;
+          document.getElementById("mpScore").textContent = `${mpSc[0]} - ${mpSc[1]}`;
+          if (mpSc[0] >= MP_WIN) winMpRound(1);
+          else resetMpBall(-1);
+        }
+
+        mpCtx.fillStyle = "#15171e";
+        mpCtx.fillRect(0, 0, MP_W, MP_H);
+        mpCtx.strokeStyle = "#2d3242";
+        mpCtx.setLineDash([8, 8]);
+        mpCtx.beginPath();
+        mpCtx.moveTo(MP_W / 2, 12);
+        mpCtx.lineTo(MP_W / 2, MP_H - 12);
+        mpCtx.stroke();
+        mpCtx.setLineDash([]);
+
+        mpCtx.fillStyle = "#3584e4";
+        mpCtx.fillRect(16, mpL, 12, MP_PAD_H);
+        mpCtx.fillStyle = "#ff7800";
+        mpCtx.fillRect(MP_W - 28, mpR, 12, MP_PAD_H);
+        mpCtx.fillStyle = "#f6f5f4";
+        mpCtx.beginPath();
+        mpCtx.arc(mpBall.x, mpBall.y, mpBall.r, 0, Math.PI * 2);
+        mpCtx.fill();
+      }
+
+      if (mScreen === "snake" && !msWait && now - sn.last > 120) {
+        sn.last = now; sn.dir = sn.next;
+        const nx = (sn.segs[0].x + sn.dir.x + S_C) % S_C, ny = (sn.segs[0].y + sn.dir.y + S_R) % S_R;
+        if (sn.segs.some((s) => s.x === nx && s.y === ny)) {
+          if (sn.sc > 0) addMPts(activeNums()[0], 1);
+          if (msRound >= M_ROUNDS) { msDone = true; showMsPrompt("4 ROUNDS DONE", `Score: ${sn.sc}`, "New Series"); }
+          else { msRound++; showMsPrompt(`ROUND ${msRound} OF ${M_ROUNDS}`, `Score: ${sn.sc}`, `Start Round ${msRound}`); }
+        } else {
+          sn.segs.unshift({ x: nx, y: ny });
+          if (nx === sn.food.x && ny === sn.food.y) { sn.sc++; document.getElementById("msScore").textContent = `Score: ${sn.sc}`; sn.food = { x: (Math.random() * S_C) | 0, y: (Math.random() * S_R) | 0 }; }
+          else sn.segs.pop();
+        }
+        msCtx.fillStyle = "#15171e"; msCtx.fillRect(0, 0, 600, 450);
+        msCtx.fillStyle = "#ef4444"; msCtx.fillRect(sn.food.x * S_SZ, sn.food.y * S_SZ, S_SZ - 2, S_SZ - 2);
+        sn.segs.forEach((s, i) => { msCtx.fillStyle = i === 0 ? "#62a0ea" : "#3584e4"; msCtx.fillRect(s.x * S_SZ, s.y * S_SZ, S_SZ - 2, S_SZ - 2); });
+      }
+      if (mScreen === "flappy" && !mfWait) {
+        mfBird.vy += 0.36; mfBird.y += mfBird.vy;
+        if (--mfSp <= 0) { mfPipes.push({ x: 600, top: 50 + Math.random() * 210, gap: 145, pass: false }); mfSp = 85; }
+        for (let i = mfPipes.length - 1; i >= 0; i--) {
+          const p = mfPipes[i]; p.x -= 3.1;
+          if (p.x < mfBird.x + mfBird.r && p.x + 46 > mfBird.x - mfBird.r && (mfBird.y - mfBird.r < p.top || mfBird.y + mfBird.r > p.top + p.gap)) {
+            if (mfSc > 0) addMPts(activeNums()[0], 1);
+            if (mfRound >= M_ROUNDS) { mfDone = true; showMfPrompt("4 ROUNDS DONE", `Score: ${mfSc}`, "New Series"); }
+            else { mfRound++; showMfPrompt(`ROUND ${mfRound} OF ${M_ROUNDS}`, `Score: ${mfSc}`, `Start Round ${mfRound}`); }
+          }
+          if (!p.pass && p.x + 46 < mfBird.x) { p.pass = true; mfSc++; document.getElementById("mfScore").textContent = `Score: ${mfSc}`; }
+          if (p.x < -50) mfPipes.splice(i, 1);
+        }
+        if (mfBird.y > 445 || mfBird.y < 5) {
+          if (mfSc > 0) addMPts(activeNums()[0], 1);
+          if (mfRound >= M_ROUNDS) { mfDone = true; showMfPrompt("4 ROUNDS DONE", `Score: ${mfSc}`, "New Series"); }
+          else { mfRound++; showMfPrompt(`ROUND ${mfRound} OF ${M_ROUNDS}`, `Score: ${mfSc}`, `Start Round ${mfRound}`); }
+        }
+        mfCtx.fillStyle = "#15171e"; mfCtx.fillRect(0, 0, 600, 450);
+        mfPipes.forEach((p) => { mfCtx.fillStyle = "#22c55e"; mfCtx.fillRect(p.x, 0, 46, p.top); mfCtx.fillRect(p.x, p.top + p.gap, 46, 450); });
+        mfCtx.fillStyle = "#facc15"; mfCtx.beginPath(); mfCtx.arc(mfBird.x, mfBird.y, mfBird.r, 0, Math.PI * 2); mfCtx.fill();
+      }
+      if (mScreen === "reflex" && !mrWait) {
+        mrCtx.fillStyle = mrReady ? "#16a34a" : "#15171e"; mrCtx.fillRect(0, 0, 600, 450);
+        mrCtx.fillStyle = "#f6f5f4"; mrCtx.font = "bold 22px monospace"; mrCtx.textAlign = "center";
+        mrCtx.fillText(mrReady ? "TAP NOW!" : "Wait for green...", 300, 225);
+      }
+      if (mScreen === "aim" && !maWait) {
+        if (now >= maEnd) {
+          addMPts(activeNums()[0], 1);
+          if (maRound >= M_ROUNDS) { maDone = true; showMaPrompt("4 ROUNDS DONE", `Score: ${maSc}`, "New Series"); }
+          else { maRound++; showMaPrompt(`ROUND ${maRound} OF ${M_ROUNDS}`, `Score: ${maSc}`, `Start Round ${maRound}`); }
+        }
+        maCtx.fillStyle = "#15171e"; maCtx.fillRect(0, 0, 600, 450);
+        maCtx.fillStyle = "#9da3b4"; maCtx.font = "14px monospace"; maCtx.fillText(`Time: ${Math.max(0, (maEnd - now) / 1000).toFixed(1)}s`, 16, 26);
+        maCtx.fillStyle = "#ef4444"; maCtx.beginPath(); maCtx.arc(maT.x, maT.y, maT.r, 0, Math.PI * 2); maCtx.fill();
+      }
+      requestAnimationFrame(mLoop);
+    }
+    requestAnimationFrame(mLoop);
+  </script>
+</body>
+</html>
